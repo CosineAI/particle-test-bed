@@ -270,11 +270,7 @@ if (particleCountInput) {
   });
 }
 
-particleCountSlider.addEventListener("input", () => {
-  particleCount = Number(particleCountSlider.value);
-  syncParticleCountLabel();
-  createParticles();
-});
+
 
 box.addEventListener("pointerenter", (event) => {
   const rect = box.getBoundingClientRect();
