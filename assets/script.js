@@ -11,6 +11,8 @@ const idleSpeedInput = document.getElementById("idle-speed-control");
 const idleSpeedValue = document.getElementById("idle-speed-value");
 const returnForceInput = document.getElementById("return-force-control");
 const returnForceValue = document.getElementById("return-force-value");
+const noisinessInput = document.getElementById("noisiness-control");
+const noisinessValue = document.getElementById("noisiness-value");
 const ctx = canvas.getContext("2d");
 
 const DEFAULT_PARTICLE_COUNT = 240;
@@ -27,7 +29,8 @@ const tuning = {
   inertia: 0.9,
   avoidance: 1.15,
   idleSpeed: 1,
-  returnForce: 0.017
+  returnForce: 0.017,
+  noisiness: 0.35
 };
 
 const mouse = {
@@ -87,6 +90,10 @@ function syncTuningLabels() {
   if (returnForceValue) {
     returnForceValue.textContent = tuning.returnForce.toFixed(3);
   }
+
+  if (noisinessValue) {
+    noisinessValue.textContent = tuning.noisiness.toFixed(2);
+  }
 }
 
 function resizeCanvas() {
@@ -139,7 +146,10 @@ function createParticles() {
       size: randomParticleSize(),
       alpha: random(0.4, 0.95),
       phaseSpeed: random(0.8, 1.5),
-      wobbleSeed: random(0, Math.PI * 2)
+      wobbleSeed: random(0, Math.PI * 2),
+      noisePhaseX: random(0, Math.PI * 2),
+      noisePhaseY: random(0, Math.PI * 2),
+      noiseSpeed: random(0.8, 1.8)
     });
   }
 }
@@ -189,6 +199,15 @@ function setReturnForce(rawValue) {
   }
 
   tuning.returnForce = Math.max(0.004, Math.min(0.04, rawValue / 1000));
+  syncTuningLabels();
+}
+
+function setNoisiness(rawValue) {
+  if (!Number.isFinite(rawValue)) {
+    return;
+  }
+
+  tuning.noisiness = Math.max(0, Math.min(2, rawValue / 100));
   syncTuningLabels();
 }
 
@@ -255,6 +274,11 @@ function updateParticles(time) {
         particle.vy += (dy / distance) * strength;
       }
     }
+
+    const noiseT = t * particle.noiseSpeed;
+    const noiseForce = tuning.noisiness * 0.08;
+    particle.vx += Math.sin(noiseT + particle.noisePhaseX) * noiseForce;
+    particle.vy += Math.cos(noiseT + particle.noisePhaseY) * noiseForce;
 
     particle.vx *= damping;
     particle.vy *= damping;
@@ -371,6 +395,14 @@ if (returnForceInput) {
 
   returnForceInput.addEventListener("input", (event) => {
     setReturnForce(Number(event.target.value));
+  });
+}
+
+if (noisinessInput) {
+  setNoisiness(Number(noisinessInput.value));
+
+  noisinessInput.addEventListener("input", (event) => {
+    setNoisiness(Number(event.target.value));
   });
 }
 
