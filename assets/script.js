@@ -687,36 +687,133 @@ function hslToRgb(h, s, l) {
   ];
 }
 
+const THEME_HUE_PRESETS = {
+  blue: [220, 202, 252],
+  synthwave: [318, 198, 266],
+  rainbow: [8, 52, 210],
+  ocean: [202, 182, 232],
+  emerald: [145, 112, 176],
+  sunset: [18, 342, 282],
+  midnight: [232, 214, 262],
+  lavender: [268, 242, 296],
+  candy: [332, 302, 20],
+  monochrome: [228, 206, 248],
+  arctic: [206, 186, 236],
+  ember: [14, 354, 44],
+  cyberpunk: [188, 320, 264],
+  forest: [130, 98, 166],
+  "rose-gold": [344, 26, 308],
+  desert: [34, 18, 56],
+  aurora: [156, 200, 252],
+  grape: [276, 246, 322],
+  "neon-lime": [96, 144, 188],
+  coffee: [28, 12, 48],
+  "pastel-sky": [212, 188, 258]
+};
+
+function getThemeToneProfile(themeId) {
+  if (themeId === "monochrome") {
+    return {
+      mainSaturation: 26,
+      midSaturation: 20,
+      deepSaturation: 24,
+      accentSaturation: 34,
+      mainLightness: 56,
+      midLightness: 38,
+      deepLightness: 19,
+      textColor: "#f4f6fa",
+      subtitleLightness: 84,
+      particleLightness: 82,
+      guideLightness: 86
+    };
+  }
+
+  if (themeId === "pastel-sky" || themeId === "arctic" || themeId === "rose-gold") {
+    return {
+      mainSaturation: 64,
+      midSaturation: 56,
+      deepSaturation: 50,
+      accentSaturation: 76,
+      mainLightness: 66,
+      midLightness: 46,
+      deepLightness: 24,
+      textColor: "#f5f9ff",
+      subtitleLightness: 86,
+      particleLightness: 84,
+      guideLightness: 88
+    };
+  }
+
+  if (themeId === "coffee" || themeId === "desert") {
+    return {
+      mainSaturation: 72,
+      midSaturation: 60,
+      deepSaturation: 54,
+      accentSaturation: 82,
+      mainLightness: 58,
+      midLightness: 42,
+      deepLightness: 21,
+      textColor: "#fff7ef",
+      subtitleLightness: 84,
+      particleLightness: 80,
+      guideLightness: 86
+    };
+  }
+
+  return {
+    mainSaturation: 88,
+    midSaturation: 78,
+    deepSaturation: 68,
+    accentSaturation: 92,
+    mainLightness: 60,
+    midLightness: 42,
+    deepLightness: 20,
+    textColor: "#f6f9ff",
+    subtitleLightness: 84,
+    particleLightness: 79,
+    guideLightness: 84
+  };
+}
+
+function getThemeHues(themeId, index) {
+  const preset = THEME_HUE_PRESETS[themeId];
+
+  if (preset) {
+    return preset;
+  }
+
+  const base = (index * 31 + 18) % 360;
+  return [base, (base + 42) % 360, (base + 98) % 360];
+}
+
 function enhanceThemesWithMulticolor() {
   THEMES.forEach((theme, index) => {
-    const hueA = (index * 37 + 8) % 360;
-    const hueB = (hueA + 95) % 360;
-    const hueC = (hueA + 190) % 360;
-    const hueD = (hueA + 245) % 360;
-
-    const particleColor = hslToRgb((hueA + hueB) % 360, 96, 78);
-    const guideColor = `hsla(${hueB}, 95%, 82%, 0.26)`;
+    const [primaryHue, secondaryHue, tertiaryHue] = getThemeHues(theme.id, index);
+    const tone = getThemeToneProfile(theme.id);
+    const accentHue = (secondaryHue + 18) % 360;
+    const particleColor = hslToRgb(accentHue, Math.min(98, tone.accentSaturation + 4), tone.particleLightness);
+    const guideColor = `hsla(${accentHue}, ${tone.accentSaturation}%, ${tone.guideLightness}%, 0.28)`;
 
     Object.assign(theme.vars, {
-      "--page-bg": `radial-gradient(circle at 18% 4%, hsl(${hueA} 94% 62%) 0%, hsl(${hueB} 80% 44%) 38%, hsl(${hueC} 72% 22%) 100%)`,
-      "--text-color": "#f6f8ff",
-      "--panel-bg": `linear-gradient(135deg, hsla(${hueB}, 72%, 19%, 0.8) 0%, hsla(${hueC}, 70%, 16%, 0.84) 100%)`,
-      "--subtitle-color": `hsl(${hueD} 90% 82%)`,
-      "--box-border": `hsla(${hueA}, 92%, 80%, 0.44)`,
-      "--box-bg": `radial-gradient(circle at 22% 18%, hsla(${hueD}, 88%, 68%, 0.22) 0%, hsla(${hueA}, 80%, 52%, 0.16) 34%, hsla(${hueB}, 76%, 20%, 0.9) 70%, hsla(${hueC}, 70%, 14%, 0.96) 100%)`,
-      "--controls-border": `hsla(${hueD}, 86%, 78%, 0.34)`,
-      "--controls-bg": `linear-gradient(120deg, hsla(${hueC}, 64%, 25%, 0.52) 0%, hsla(${hueB}, 70%, 22%, 0.5) 100%)`,
+      "--page-bg": `radial-gradient(circle at 18% 4%, hsl(${primaryHue} ${tone.mainSaturation}% ${tone.mainLightness}%) 0%, hsl(${secondaryHue} ${tone.midSaturation}% ${tone.midLightness}%) 40%, hsl(${tertiaryHue} ${tone.deepSaturation}% ${tone.deepLightness}%) 100%)`,
+      "--text-color": tone.textColor,
+      "--panel-bg": `linear-gradient(135deg, hsla(${secondaryHue}, ${Math.max(20, tone.midSaturation - 12)}%, ${Math.max(14, tone.deepLightness - 1)}%, 0.8) 0%, hsla(${tertiaryHue}, ${Math.max(18, tone.deepSaturation - 10)}%, ${Math.max(12, tone.deepLightness - 4)}%, 0.84) 100%)`,
+      "--subtitle-color": `hsl(${accentHue} ${tone.accentSaturation}% ${tone.subtitleLightness}%)`,
+      "--box-border": `hsla(${accentHue}, ${tone.accentSaturation}%, ${Math.max(70, tone.subtitleLightness - 2)}%, 0.46)`,
+      "--box-bg": `radial-gradient(circle at 22% 18%, hsla(${accentHue}, ${Math.max(44, tone.accentSaturation - 8)}%, ${Math.max(56, tone.mainLightness + 6)}%, 0.22) 0%, hsla(${primaryHue}, ${Math.max(35, tone.mainSaturation - 10)}%, ${Math.max(40, tone.mainLightness - 2)}%, 0.17) 34%, hsla(${secondaryHue}, ${Math.max(32, tone.midSaturation - 6)}%, ${Math.max(20, tone.deepLightness + 2)}%, 0.9) 70%, hsla(${tertiaryHue}, ${Math.max(26, tone.deepSaturation - 6)}%, ${Math.max(12, tone.deepLightness - 4)}%, 0.96) 100%)`,
+      "--controls-border": `hsla(${accentHue}, ${Math.max(36, tone.accentSaturation - 10)}%, ${Math.max(68, tone.subtitleLightness - 4)}%, 0.34)`,
+      "--controls-bg": `linear-gradient(120deg, hsla(${tertiaryHue}, ${Math.max(24, tone.deepSaturation - 12)}%, ${Math.max(20, tone.deepLightness + 4)}%, 0.52) 0%, hsla(${secondaryHue}, ${Math.max(24, tone.midSaturation - 12)}%, ${Math.max(18, tone.deepLightness + 1)}%, 0.5) 100%)`,
       "--control-text": "#f0f5ff",
-      "--button-bg": `linear-gradient(120deg, hsla(${hueA}, 72%, 33%, 0.62) 0%, hsla(${hueB}, 72%, 32%, 0.58) 100%)`,
-      "--button-border": `hsla(${hueD}, 90%, 82%, 0.48)`,
+      "--button-bg": `linear-gradient(120deg, hsla(${primaryHue}, ${Math.max(30, tone.mainSaturation - 16)}%, ${Math.max(28, tone.midLightness - 8)}%, 0.62) 0%, hsla(${secondaryHue}, ${Math.max(30, tone.midSaturation - 14)}%, ${Math.max(26, tone.midLightness - 10)}%, 0.58) 100%)`,
+      "--button-border": `hsla(${accentHue}, ${Math.max(48, tone.accentSaturation - 8)}%, ${Math.max(72, tone.subtitleLightness - 2)}%, 0.48)`,
       "--button-color": "#f7fbff",
-      "--button-hover-bg": `linear-gradient(120deg, hsla(${hueA}, 80%, 44%, 0.68) 0%, hsla(${hueB}, 80%, 42%, 0.64) 100%)`,
-      "--button-hover-border": `hsla(${hueD}, 95%, 88%, 0.88)`,
-      "--button-active-bg": `linear-gradient(120deg, hsla(${hueD}, 86%, 62%, 0.36) 0%, hsla(${hueA}, 90%, 62%, 0.32) 100%)`,
-      "--button-active-border": `hsla(${hueD}, 98%, 92%, 0.98)`,
-      "--footer-bg": `linear-gradient(120deg, hsl(${hueC} 62% 21%) 0%, hsl(${hueB} 64% 24%) 100%)`,
+      "--button-hover-bg": `linear-gradient(120deg, hsla(${primaryHue}, ${Math.max(38, tone.mainSaturation - 8)}%, ${Math.max(38, tone.midLightness + 2)}%, 0.68) 0%, hsla(${secondaryHue}, ${Math.max(38, tone.midSaturation - 8)}%, ${Math.max(36, tone.midLightness + 1)}%, 0.64) 100%)`,
+      "--button-hover-border": `hsla(${accentHue}, ${Math.max(58, tone.accentSaturation - 2)}%, ${Math.min(92, tone.subtitleLightness + 4)}%, 0.88)`,
+      "--button-active-bg": `linear-gradient(120deg, hsla(${accentHue}, ${Math.max(46, tone.accentSaturation - 6)}%, ${Math.max(52, tone.mainLightness)}%, 0.36) 0%, hsla(${primaryHue}, ${Math.max(44, tone.mainSaturation - 6)}%, ${Math.max(50, tone.mainLightness - 2)}%, 0.32) 100%)`,
+      "--button-active-border": `hsla(${accentHue}, ${Math.max(64, tone.accentSaturation)}%, ${Math.min(95, tone.subtitleLightness + 6)}%, 0.98)`,
+      "--footer-bg": `linear-gradient(120deg, hsl(${tertiaryHue} ${Math.max(28, tone.deepSaturation - 8)}% ${Math.max(18, tone.deepLightness + 1)}%) 0%, hsl(${secondaryHue} ${Math.max(30, tone.midSaturation - 10)}% ${Math.max(20, tone.deepLightness + 4)}%) 100%)`,
       "--footer-color": "#f2f6ff",
-      "--range-accent": `hsl(${hueA} 94% 74%)`,
+      "--range-accent": `hsl(${accentHue} ${Math.max(70, tone.accentSaturation - 8)}% ${Math.max(66, tone.subtitleLightness - 8)}%)`,
       "--guide-stroke": guideColor,
       "--particle-rgb": `${particleColor[0]}, ${particleColor[1]}, ${particleColor[2]}`
     });
