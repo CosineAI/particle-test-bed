@@ -20,6 +20,7 @@ const noisinessInput = document.getElementById("noisiness-control");
 const noisinessValue = document.getElementById("noisiness-value");
 const noisinessNumberInput = document.getElementById("noisiness-number");
 const themeSelect = document.getElementById("theme-select");
+const mouseForceSelect = document.getElementById("mouse-force-select");
 const ctx = canvas.getContext("2d");
 
 const DEFAULT_PARTICLE_COUNT = 240;
@@ -31,7 +32,26 @@ const SHAPE_BALL = "ball";
 const SHAPE_SQUARE = "square";
 const SHAPE_LINE = "line";
 
+const FORCE_CIRCULAR_REPULSION = "circular-repulsion";
+const FORCE_GRAVITY_ATTRACTION = "gravity-attraction";
+const FORCE_GRAVITY_REPULSION = "gravity-repulsion";
+const FORCE_VORTEX_CLOCKWISE = "vortex-clockwise";
+const FORCE_VORTEX_COUNTERCLOCKWISE = "vortex-counterclockwise";
+const FORCE_MAGNETIC = "magnetic";
+const FORCE_DIRECTIONAL_DRIFT = "directional-drift";
+
+const MOUSE_FORCE_OPTIONS = [
+  { id: FORCE_CIRCULAR_REPULSION, label: "Circular Repulsion" },
+  { id: FORCE_GRAVITY_ATTRACTION, label: "Gravitation Attraction" },
+  { id: FORCE_GRAVITY_REPULSION, label: "Gravitation Repulsion (Inverse Square)" },
+  { id: FORCE_VORTEX_CLOCKWISE, label: "Vortex Clockwise" },
+  { id: FORCE_VORTEX_COUNTERCLOCKWISE, label: "Vortex Counterclockwise" },
+  { id: FORCE_MAGNETIC, label: "Magnetic Push/Pull" },
+  { id: FORCE_DIRECTIONAL_DRIFT, label: "Directional Drift" }
+];
+
 let activeShape = SHAPE_RING;
+let activeMouseForce = FORCE_CIRCULAR_REPULSION;
 
 const tuning = {
   inertia: 0.9,
@@ -1050,6 +1070,15 @@ function setNoisiness(rawValue) {
   syncTuningLabels();
 }
 
+function setMouseForceType(nextType) {
+  const isKnownType = MOUSE_FORCE_OPTIONS.some((option) => option.id === nextType);
+  activeMouseForce = isKnownType ? nextType : FORCE_CIRCULAR_REPULSION;
+
+  if (mouseForceSelect) {
+    mouseForceSelect.value = activeMouseForce;
+  }
+}
+
 function getShapeTarget(particle, t) {
   const idleT = t * tuning.idleSpeed;
 
@@ -1091,6 +1120,87 @@ function getShapeTarget(particle, t) {
   };
 }
 
+function applyMouseForce(particle, t) {
+  if (!mouse.inside) {
+    return;
+  }
+
+  const dx = particle.x - mouse.x;
+  const dy = particle.y - mouse.y;
+  const distanceSq = dx * dx + dy * dy;
+  const distance = Math.sqrt(distanceSq) || 0.0001;
+  const nx = dx / distance;
+  const ny = dy / distance;
+
+  const radius = mouse.radius;
+  const radiusSq = radius * radius;
+  const nearFalloff = Math.max(0, 1 - distance / radius);
+  const wideFalloff = Math.max(0, 1 - distance / (radius * 1.6));
+  const inverseStrength = Math.min(2.8, (tuning.avoidance * 2400) / (distanceSq + 120));
+
+  if (activeMouseForce === FORCE_GRAVITY_ATTRACTION) {
+    particle.vx -= nx * inverseStrength;
+    particle.vy -= ny * inverseStrength;
+    return;
+  }
+
+  if (activeMouseForce === FORCE_GRAVITY_REPULSION) {
+    particle.vx += nx * inverseStrength;
+    particle.vy += ny * inverseStrength;
+    return;
+  }
+
+  if (activeMouseForce === FORCE_VORTEX_CLOCKWISE || activeMouseForce === FORCE_VORTEX_COUNTERCLOCKWISE) {
+    if (distance > radius * 1.6) {
+      return;
+    }
+
+    const tangentialDirection = activeMouseForce === FORCE_VORTEX_CLOCKWISE ? 1 : -1;
+    const tx = tangentialDirection * ny;
+    const ty = tangentialDirection * -nx;
+    const swirlStrength = wideFalloff * tuning.avoidance * 0.95;
+    const inwardStrength = wideFalloff * tuning.avoidance * 0.28;
+
+    particle.vx += tx * swirlStrength - nx * inwardStrength;
+    particle.vy += ty * swirlStrength - ny * inwardStrength;
+    return;
+  }
+
+  if (activeMouseForce === FORCE_MAGNETIC) {
+    if (distance < radius * 0.4) {
+      const repel = inverseStrength * 1.35;
+      particle.vx += nx * repel;
+      particle.vy += ny * repel;
+      return;
+    }
+
+    if (distance < radius * 1.4) {
+      const attract = inverseStrength * 0.95;
+      particle.vx -= nx * attract;
+      particle.vy -= ny * attract;
+    }
+
+    return;
+  }
+
+  if (activeMouseForce === FORCE_DIRECTIONAL_DRIFT) {
+    if (distance > radius * 1.5) {
+      return;
+    }
+
+    const driftStrength = wideFalloff * tuning.avoidance * 0.8;
+    particle.vx += driftStrength;
+    particle.vy += Math.sin(t * 2 + particle.wobbleSeed) * driftStrength * 0.38;
+    return;
+  }
+
+  if (distanceSq < radiusSq) {
+    const strength = nearFalloff * tuning.avoidance;
+    particle.vx += nx * strength;
+    particle.vy += ny * strength;
+  }
+}
+
 function updateParticles(time) {
   const t = time * 0.001;
   const mouseEase = 0.08 + (1 - tuning.inertia) * 0.9;
@@ -1109,19 +1219,7 @@ function updateParticles(time) {
     particle.vx += (target.x - particle.x) * settleStrength;
     particle.vy += (target.y - particle.y) * settleStrength;
 
-    if (mouse.inside) {
-      const dx = particle.x - mouse.x;
-      const dy = particle.y - mouse.y;
-      const distanceSq = dx * dx + dy * dy;
-      const radiusSq = mouse.radius * mouse.radius;
-
-      if (distanceSq < radiusSq) {
-        const distance = Math.sqrt(distanceSq) || 0.0001;
-        const strength = (1 - distance / mouse.radius) * tuning.avoidance;
-        particle.vx += (dx / distance) * strength;
-        particle.vy += (dy / distance) * strength;
-      }
-    }
+    applyMouseForce(particle, t);
 
     const noiseT = t * particle.noiseSpeed;
     const noiseForce = tuning.noisiness * 0.08;
@@ -1213,6 +1311,21 @@ if (themeSelect) {
 
   themeSelect.addEventListener("change", (event) => {
     applyTheme(event.target.value);
+  });
+}
+
+if (mouseForceSelect) {
+  MOUSE_FORCE_OPTIONS.forEach((mode) => {
+    const option = document.createElement("option");
+    option.value = mode.id;
+    option.textContent = mode.label;
+    mouseForceSelect.appendChild(option);
+  });
+
+  setMouseForceType(FORCE_CIRCULAR_REPULSION);
+
+  mouseForceSelect.addEventListener("change", (event) => {
+    setMouseForceType(event.target.value);
   });
 }
 

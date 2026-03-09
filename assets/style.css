@@ -105,7 +105,8 @@ h1 {
   flex-wrap: wrap;
 }
 
-.theme-control {
+.theme-control,
+.force-control {
   display: flex;
   align-items: center;
   gap: 0.7rem;
@@ -158,7 +159,8 @@ h1 {
   accent-color: var(--range-accent);
 }
 
-.theme-control select {
+.theme-control select,
+.force-control select {
   border: 1px solid var(--button-border);
   background: var(--button-bg);
   color: var(--button-color);
@@ -259,7 +261,8 @@ footer {
     justify-content: center;
   }
 
-  .theme-control {
+  .theme-control,
+  .force-control {
     width: 100%;
     justify-content: center;
   }
