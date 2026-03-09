@@ -18,7 +18,14 @@
         <button class="shape-button is-active" type="button" data-shape="ring">Ring</button>
         <button class="shape-button" type="button" data-shape="ball">Ball</button>
         <button class="shape-button" type="button" data-shape="square">Square</button>
+        <button class="shape-button" type="button" data-shape="line">Line</button>
       </div>
+      <label class="theme-control" for="theme-select">
+        <span>Theme</span>
+        <select id="theme-select"></select>
+      </label>
+    </div>
+    <div class="tuning-controls">
       <label class="count-control" for="particle-count">
         <span>
           Particles:
@@ -29,12 +36,6 @@
         </span>
         <input id="particle-count" type="range" min="80" max="700" step="10" value="240">
       </label>
-      <label class="theme-control" for="theme-select">
-        <span>Theme</span>
-        <select id="theme-select"></select>
-      </label>
-    </div>
-    <div class="tuning-controls">
       <label class="tuning-control" for="inertia-control">
         <span>
           Inertia:

@@ -15,8 +15,10 @@ const idleSpeedValue = document.getElementById("idle-speed-value");
 const idleSpeedNumberInput = document.getElementById("idle-speed-number");
 const returnForceInput = document.getElementById("return-force-control");
 const returnForceValue = document.getElementById("return-force-value");
+const returnForceNumberInput = document.getElementById("return-force-number");
 const noisinessInput = document.getElementById("noisiness-control");
 const noisinessValue = document.getElementById("noisiness-value");
+const noisinessNumberInput = document.getElementById("noisiness-number");
 const themeSelect = document.getElementById("theme-select");
 const ctx = canvas.getContext("2d");
 
@@ -27,6 +29,7 @@ const particles = [];
 const SHAPE_RING = "ring";
 const SHAPE_BALL = "ball";
 const SHAPE_SQUARE = "square";
+const SHAPE_LINE = "line";
 
 let activeShape = SHAPE_RING;
 
@@ -54,6 +57,7 @@ let centerY = 0;
 let ringRadius = 0;
 let shapeGuideStroke = "rgba(132, 160, 250, 0.2)";
 let particleRgb = "140, 214, 255";
+let lineHalf = 0;
 let ballRadius = 0;
 let squareHalf = 0;
 
@@ -773,16 +777,32 @@ function syncTuningLabels() {
     avoidanceValue.textContent = tuning.avoidance.toFixed(2);
   }
 
+  if (avoidanceNumberInput) {
+    avoidanceNumberInput.value = tuning.avoidance.toFixed(2);
+  }
+
   if (idleSpeedValue) {
     idleSpeedValue.textContent = tuning.idleSpeed.toFixed(2);
+  }
+
+  if (idleSpeedNumberInput) {
+    idleSpeedNumberInput.value = tuning.idleSpeed.toFixed(2);
   }
 
   if (returnForceValue) {
     returnForceValue.textContent = tuning.returnForce.toFixed(4);
   }
 
+  if (returnForceNumberInput) {
+    returnForceNumberInput.value = tuning.returnForce.toFixed(4);
+  }
+
   if (noisinessValue) {
     noisinessValue.textContent = tuning.noisiness.toFixed(2);
+  }
+
+  if (noisinessNumberInput) {
+    noisinessNumberInput.value = tuning.noisiness.toFixed(2);
   }
 }
 
@@ -802,6 +822,7 @@ function resizeCanvas() {
   centerX = width * 0.5;
   centerY = height * 0.5;
   ringRadius = Math.min(width, height) * 0.3;
+  lineHalf = Math.min(width, height) * 0.36;
   ballRadius = Math.min(width, height) * 0.23;
   squareHalf = Math.min(width, height) * 0.25;
 
@@ -833,6 +854,8 @@ function createParticles() {
       diskRadiusFactor,
       squareX: random(-1, 1),
       squareY: random(-1, 1),
+      lineX: random(-1, 1),
+      lineY: random(-1, 1),
       size: randomParticleSize(),
       alpha: random(0.4, 0.95),
       phaseSpeed: random(0.8, 1.5),
@@ -944,6 +967,15 @@ function getShapeTarget(particle, t) {
     };
   }
 
+  if (activeShape === SHAPE_LINE) {
+    const verticalBand = Math.max(10, Math.min(width, height) * 0.08);
+
+    return {
+      x: centerX + particle.lineX * lineHalf + Math.sin(idleT * 0.4 + particle.wobbleSeed) * 3.5,
+      y: centerY + particle.lineY * verticalBand + Math.sin(idleT * particle.phaseSpeed + particle.wobbleSeed) * 4.5
+    };
+  }
+
   if (activeShape === SHAPE_SQUARE) {
     return {
       x: centerX + particle.squareX * squareHalf + Math.sin(idleT * particle.phaseSpeed + particle.wobbleSeed) * 3.5,
@@ -1031,6 +1063,9 @@ function drawShapeGuide() {
     ctx.arc(centerX, centerY, ballRadius, 0, Math.PI * 2);
   } else if (activeShape === SHAPE_SQUARE) {
     ctx.rect(centerX - squareHalf, centerY - squareHalf, squareHalf * 2, squareHalf * 2);
+  } else if (activeShape === SHAPE_LINE) {
+    ctx.moveTo(centerX - lineHalf, centerY);
+    ctx.lineTo(centerX + lineHalf, centerY);
   } else {
     ctx.arc(centerX, centerY, ringRadius, 0, Math.PI * 2);
   }
