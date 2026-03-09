@@ -3,12 +3,16 @@ const canvas = document.getElementById("particle-canvas");
 const shapeButtons = document.querySelectorAll(".shape-button");
 const particleCountInput = document.getElementById("particle-count");
 const particleCountValue = document.getElementById("particle-count-value");
+const particleCountNumberInput = document.getElementById("particle-count-number");
 const inertiaInput = document.getElementById("inertia-control");
 const inertiaValue = document.getElementById("inertia-value");
+const inertiaNumberInput = document.getElementById("inertia-number");
 const avoidanceInput = document.getElementById("avoidance-control");
 const avoidanceValue = document.getElementById("avoidance-value");
+const avoidanceNumberInput = document.getElementById("avoidance-number");
 const idleSpeedInput = document.getElementById("idle-speed-control");
 const idleSpeedValue = document.getElementById("idle-speed-value");
+const idleSpeedNumberInput = document.getElementById("idle-speed-number");
 const returnForceInput = document.getElementById("return-force-control");
 const returnForceValue = document.getElementById("return-force-value");
 const noisinessInput = document.getElementById("noisiness-control");
@@ -641,6 +645,82 @@ const THEMES = [
   }
 ];
 
+function hslToRgb(h, s, l) {
+  const saturation = s / 100;
+  const lightness = l / 100;
+  const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
+  const segment = h / 60;
+  const second = chroma * (1 - Math.abs((segment % 2) - 1));
+  const match = lightness - chroma / 2;
+  let red = 0;
+  let green = 0;
+  let blue = 0;
+
+  if (segment >= 0 && segment < 1) {
+    red = chroma;
+    green = second;
+  } else if (segment < 2) {
+    red = second;
+    green = chroma;
+  } else if (segment < 3) {
+    green = chroma;
+    blue = second;
+  } else if (segment < 4) {
+    green = second;
+    blue = chroma;
+  } else if (segment < 5) {
+    red = second;
+    blue = chroma;
+  } else {
+    red = chroma;
+    blue = second;
+  }
+
+  return [
+    Math.round((red + match) * 255),
+    Math.round((green + match) * 255),
+    Math.round((blue + match) * 255)
+  ];
+}
+
+function enhanceThemesWithMulticolor() {
+  THEMES.forEach((theme, index) => {
+    const hueA = (index * 37 + 8) % 360;
+    const hueB = (hueA + 95) % 360;
+    const hueC = (hueA + 190) % 360;
+    const hueD = (hueA + 245) % 360;
+
+    const particleColor = hslToRgb((hueA + hueB) % 360, 96, 78);
+    const guideColor = `hsla(${hueB}, 95%, 82%, 0.26)`;
+
+    Object.assign(theme.vars, {
+      "--page-bg": `radial-gradient(circle at 18% 4%, hsl(${hueA} 94% 62%) 0%, hsl(${hueB} 80% 44%) 38%, hsl(${hueC} 72% 22%) 100%)`,
+      "--text-color": "#f6f8ff",
+      "--panel-bg": `linear-gradient(135deg, hsla(${hueB}, 72%, 19%, 0.8) 0%, hsla(${hueC}, 70%, 16%, 0.84) 100%)`,
+      "--subtitle-color": `hsl(${hueD} 90% 82%)`,
+      "--box-border": `hsla(${hueA}, 92%, 80%, 0.44)`,
+      "--box-bg": `radial-gradient(circle at 22% 18%, hsla(${hueD}, 88%, 68%, 0.22) 0%, hsla(${hueA}, 80%, 52%, 0.16) 34%, hsla(${hueB}, 76%, 20%, 0.9) 70%, hsla(${hueC}, 70%, 14%, 0.96) 100%)`,
+      "--controls-border": `hsla(${hueD}, 86%, 78%, 0.34)`,
+      "--controls-bg": `linear-gradient(120deg, hsla(${hueC}, 64%, 25%, 0.52) 0%, hsla(${hueB}, 70%, 22%, 0.5) 100%)`,
+      "--control-text": "#f0f5ff",
+      "--button-bg": `linear-gradient(120deg, hsla(${hueA}, 72%, 33%, 0.62) 0%, hsla(${hueB}, 72%, 32%, 0.58) 100%)`,
+      "--button-border": `hsla(${hueD}, 90%, 82%, 0.48)`,
+      "--button-color": "#f7fbff",
+      "--button-hover-bg": `linear-gradient(120deg, hsla(${hueA}, 80%, 44%, 0.68) 0%, hsla(${hueB}, 80%, 42%, 0.64) 100%)`,
+      "--button-hover-border": `hsla(${hueD}, 95%, 88%, 0.88)`,
+      "--button-active-bg": `linear-gradient(120deg, hsla(${hueD}, 86%, 62%, 0.36) 0%, hsla(${hueA}, 90%, 62%, 0.32) 100%)`,
+      "--button-active-border": `hsla(${hueD}, 98%, 92%, 0.98)`,
+      "--footer-bg": `linear-gradient(120deg, hsl(${hueC} 62% 21%) 0%, hsl(${hueB} 64% 24%) 100%)`,
+      "--footer-color": "#f2f6ff",
+      "--range-accent": `hsl(${hueA} 94% 74%)`,
+      "--guide-stroke": guideColor,
+      "--particle-rgb": `${particleColor[0]}, ${particleColor[1]}, ${particleColor[2]}`
+    });
+  });
+}
+
+enhanceThemesWithMulticolor();
+
 function refreshThemeColors() {
   const computedStyles = getComputedStyle(document.documentElement);
   const nextGuideStroke = computedStyles.getPropertyValue("--guide-stroke").trim();
@@ -674,11 +754,19 @@ function syncParticleCountLabel() {
   if (particleCountValue) {
     particleCountValue.textContent = String(particleCount);
   }
+
+  if (particleCountNumberInput) {
+    particleCountNumberInput.value = String(particleCount);
+  }
 }
 
 function syncTuningLabels() {
   if (inertiaValue) {
     inertiaValue.textContent = tuning.inertia.toFixed(2);
+  }
+
+  if (inertiaNumberInput) {
+    inertiaNumberInput.value = tuning.inertia.toFixed(2);
   }
 
   if (avoidanceValue) {
@@ -764,6 +852,10 @@ function setParticleCount(nextCount) {
   const normalizedCount = Math.max(20, Math.round(nextCount));
   particleCount = normalizedCount;
 
+  if (particleCountInput) {
+    particleCountInput.value = String(normalizedCount);
+  }
+
   syncParticleCountLabel();
   createParticles();
 }
@@ -774,6 +866,11 @@ function setInertia(rawValue) {
   }
 
   tuning.inertia = Math.max(0.84, Math.min(0.97, rawValue / 100));
+
+  if (inertiaInput) {
+    inertiaInput.value = String(Math.round(tuning.inertia * 100));
+  }
+
   syncTuningLabels();
 }
 
@@ -783,6 +880,11 @@ function setAvoidance(rawValue) {
   }
 
   tuning.avoidance = Math.max(0.2, Math.min(2.6, rawValue / 100));
+
+  if (avoidanceInput) {
+    avoidanceInput.value = String(Math.round(tuning.avoidance * 100));
+  }
+
   syncTuningLabels();
 }
 
@@ -792,6 +894,11 @@ function setIdleSpeed(rawValue) {
   }
 
   tuning.idleSpeed = Math.max(0.2, Math.min(2.2, rawValue / 100));
+
+  if (idleSpeedInput) {
+    idleSpeedInput.value = String(Math.round(tuning.idleSpeed * 100));
+  }
+
   syncTuningLabels();
 }
 
@@ -801,6 +908,11 @@ function setReturnForce(rawValue) {
   }
 
   tuning.returnForce = Math.max(0, Math.min(0.04, rawValue / 10000));
+
+  if (returnForceInput) {
+    returnForceInput.value = String(Math.round(tuning.returnForce * 10000));
+  }
+
   syncTuningLabels();
 }
 
@@ -810,6 +922,11 @@ function setNoisiness(rawValue) {
   }
 
   tuning.noisiness = Math.max(0, Math.min(2, rawValue / 100));
+
+  if (noisinessInput) {
+    noisinessInput.value = String(Math.round(tuning.noisiness * 100));
+  }
+
   syncTuningLabels();
 }
 
@@ -981,11 +1098,23 @@ if (particleCountInput) {
   });
 }
 
+if (particleCountNumberInput) {
+  particleCountNumberInput.addEventListener("input", (event) => {
+    setParticleCount(Number(event.target.value));
+  });
+}
+
 if (inertiaInput) {
   setInertia(Number(inertiaInput.value));
 
   inertiaInput.addEventListener("input", (event) => {
     setInertia(Number(event.target.value));
+  });
+}
+
+if (inertiaNumberInput) {
+  inertiaNumberInput.addEventListener("input", (event) => {
+    setInertia(Number(event.target.value) * 100);
   });
 }
 
@@ -997,11 +1126,23 @@ if (avoidanceInput) {
   });
 }
 
+if (avoidanceNumberInput) {
+  avoidanceNumberInput.addEventListener("input", (event) => {
+    setAvoidance(Number(event.target.value) * 100);
+  });
+}
+
 if (idleSpeedInput) {
   setIdleSpeed(Number(idleSpeedInput.value));
 
   idleSpeedInput.addEventListener("input", (event) => {
     setIdleSpeed(Number(event.target.value));
+  });
+}
+
+if (idleSpeedNumberInput) {
+  idleSpeedNumberInput.addEventListener("input", (event) => {
+    setIdleSpeed(Number(event.target.value) * 100);
   });
 }
 
@@ -1013,11 +1154,23 @@ if (returnForceInput) {
   });
 }
 
+if (returnForceNumberInput) {
+  returnForceNumberInput.addEventListener("input", (event) => {
+    setReturnForce(Number(event.target.value) * 10000);
+  });
+}
+
 if (noisinessInput) {
   setNoisiness(Number(noisinessInput.value));
 
   noisinessInput.addEventListener("input", (event) => {
     setNoisiness(Number(event.target.value));
+  });
+}
+
+if (noisinessNumberInput) {
+  noisinessNumberInput.addEventListener("input", (event) => {
+    setNoisiness(Number(event.target.value) * 100);
   });
 }
 

@@ -121,6 +121,23 @@ h1 {
   display: inline-block;
 }
 
+.value-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.control-value-input {
+  width: 5.5rem;
+  border: 1px solid var(--button-border);
+  background: var(--button-bg);
+  color: var(--button-color);
+  border-radius: 8px;
+  padding: 0.28rem 0.42rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
 #particle-count {
   width: 180px;
   accent-color: var(--range-accent);
@@ -168,6 +185,10 @@ h1 {
   min-width: 3.6ch;
   text-align: right;
   display: inline-block;
+}
+
+.tuning-control .value-readout {
+  margin-left: auto;
 }
 
 .tuning-control input[type="range"] {
