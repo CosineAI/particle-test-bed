@@ -708,39 +708,81 @@ function hslToRgb(h, s, l) {
 }
 
 const THEME_HUE_PRESETS = {
-  blue: [220, 202, 252],
-  synthwave: [318, 198, 266],
-  rainbow: [8, 52, 210],
-  ocean: [202, 182, 232],
-  emerald: [145, 112, 176],
-  sunset: [18, 342, 282],
-  midnight: [232, 214, 262],
-  lavender: [268, 242, 296],
-  candy: [332, 302, 20],
-  monochrome: [228, 206, 248],
-  arctic: [206, 186, 236],
-  ember: [14, 354, 44],
-  cyberpunk: [188, 320, 264],
-  forest: [130, 98, 166],
-  "rose-gold": [344, 26, 308],
-  desert: [34, 18, 56],
-  aurora: [156, 200, 252],
-  grape: [276, 246, 322],
-  "neon-lime": [96, 144, 188],
-  coffee: [28, 12, 48],
-  "pastel-sky": [212, 188, 258]
+  blue: [220, 205, 238],
+  synthwave: [316, 286, 198],
+  rainbow: [0, 48, 102],
+  ocean: [204, 188, 232],
+  emerald: [142, 116, 174],
+  sunset: [6, 30, 52],
+  midnight: [272, 252, 236],
+  lavender: [268, 246, 304],
+  candy: [332, 302, 18],
+  monochrome: [224, 210, 246],
+  arctic: [204, 186, 236],
+  ember: [8, 24, 44],
+  cyberpunk: [188, 320, 262],
+  forest: [126, 98, 156],
+  "rose-gold": [346, 20, 306],
+  desert: [28, 16, 48],
+  aurora: [156, 194, 236],
+  grape: [276, 248, 320],
+  "neon-lime": [102, 140, 184],
+  coffee: [24, 14, 44],
+  "pastel-sky": [212, 188, 256]
+};
+
+const THEME_STYLE_OVERRIDES = {
+  rainbow: {
+    "--page-bg": "linear-gradient(125deg, #ff3b3b 0%, #ff8c1a 15%, #ffe34d 30%, #48df58 45%, #2bc6ff 60%, #5b72ff 76%, #b14dff 90%, #ff4dc0 100%)",
+    "--panel-bg": "linear-gradient(145deg, rgba(30, 34, 68, 0.78) 0%, rgba(20, 25, 58, 0.82) 100%)",
+    "--subtitle-color": "#f4f8ff",
+    "--box-bg": "radial-gradient(circle at 20% 20%, rgba(255, 227, 77, 0.28) 0%, rgba(43, 198, 255, 0.22) 34%, rgba(91, 114, 255, 0.2) 62%, rgba(24, 22, 56, 0.95) 100%)",
+    "--controls-bg": "linear-gradient(120deg, rgba(88, 54, 160, 0.5) 0%, rgba(28, 98, 186, 0.46) 50%, rgba(175, 66, 148, 0.46) 100%)",
+    "--button-bg": "linear-gradient(120deg, rgba(255, 99, 80, 0.62) 0%, rgba(86, 118, 255, 0.58) 100%)",
+    "--button-hover-bg": "linear-gradient(120deg, rgba(255, 130, 88, 0.7) 0%, rgba(112, 142, 255, 0.66) 100%)",
+    "--button-active-bg": "linear-gradient(120deg, rgba(255, 220, 95, 0.4) 0%, rgba(255, 89, 185, 0.35) 100%)",
+    "--range-accent": "#ffe34d",
+    "--guide-stroke": "rgba(255, 236, 170, 0.3)",
+    "--particle-rgb": "245, 248, 255"
+  },
+  sunset: {
+    "--page-bg": "radial-gradient(circle at 18% 3%, hsl(4 92% 60%) 0%, hsl(22 90% 52%) 32%, hsl(43 94% 62%) 56%, hsl(289 52% 22%) 100%)",
+    "--panel-bg": "linear-gradient(135deg, rgba(96, 40, 30, 0.8) 0%, rgba(64, 28, 52, 0.84) 100%)",
+    "--subtitle-color": "#ffd9b1",
+    "--box-bg": "radial-gradient(circle at 18% 18%, rgba(255, 221, 120, 0.24) 0%, rgba(255, 140, 86, 0.2) 30%, rgba(238, 76, 84, 0.2) 56%, rgba(64, 23, 42, 0.95) 100%)",
+    "--controls-bg": "linear-gradient(120deg, rgba(112, 48, 44, 0.5) 0%, rgba(131, 68, 36, 0.48) 52%, rgba(92, 44, 74, 0.46) 100%)",
+    "--button-bg": "linear-gradient(120deg, rgba(204, 88, 50, 0.64) 0%, rgba(214, 138, 48, 0.58) 100%)",
+    "--button-hover-bg": "linear-gradient(120deg, rgba(224, 104, 56, 0.7) 0%, rgba(236, 160, 66, 0.65) 100%)",
+    "--button-active-bg": "linear-gradient(120deg, rgba(255, 199, 88, 0.36) 0%, rgba(255, 124, 74, 0.33) 100%)",
+    "--range-accent": "#ffc566",
+    "--guide-stroke": "rgba(255, 213, 154, 0.3)",
+    "--particle-rgb": "255, 230, 186"
+  },
+  midnight: {
+    "--page-bg": "radial-gradient(circle at 18% 2%, hsl(276 78% 34%) 0%, hsl(254 56% 18%) 38%, hsl(242 34% 8%) 100%)",
+    "--panel-bg": "linear-gradient(135deg, rgba(42, 24, 76, 0.8) 0%, rgba(18, 15, 38, 0.86) 100%)",
+    "--subtitle-color": "#d9d2ff",
+    "--box-bg": "radial-gradient(circle at 20% 18%, rgba(171, 137, 255, 0.22) 0%, rgba(108, 84, 196, 0.18) 34%, rgba(40, 29, 88, 0.86) 62%, rgba(10, 9, 22, 0.96) 100%)",
+    "--controls-bg": "linear-gradient(120deg, rgba(56, 42, 112, 0.52) 0%, rgba(34, 30, 82, 0.5) 55%, rgba(20, 19, 50, 0.48) 100%)",
+    "--button-bg": "linear-gradient(120deg, rgba(94, 75, 170, 0.62) 0%, rgba(71, 56, 138, 0.58) 100%)",
+    "--button-hover-bg": "linear-gradient(120deg, rgba(116, 94, 198, 0.68) 0%, rgba(88, 69, 172, 0.64) 100%)",
+    "--button-active-bg": "linear-gradient(120deg, rgba(177, 162, 255, 0.35) 0%, rgba(124, 104, 210, 0.32) 100%)",
+    "--range-accent": "#c6b6ff",
+    "--guide-stroke": "rgba(220, 214, 255, 0.32)",
+    "--particle-rgb": "245, 247, 255"
+  }
 };
 
 function getThemeToneProfile(themeId) {
   if (themeId === "monochrome") {
     return {
-      mainSaturation: 26,
-      midSaturation: 20,
-      deepSaturation: 24,
-      accentSaturation: 34,
-      mainLightness: 56,
-      midLightness: 38,
-      deepLightness: 19,
+      mainSaturation: 22,
+      midSaturation: 18,
+      deepSaturation: 20,
+      accentSaturation: 30,
+      mainLightness: 54,
+      midLightness: 36,
+      deepLightness: 17,
       textColor: "#f4f6fa",
       subtitleLightness: 84,
       particleLightness: 82,
@@ -750,10 +792,10 @@ function getThemeToneProfile(themeId) {
 
   if (themeId === "pastel-sky" || themeId === "arctic" || themeId === "rose-gold") {
     return {
-      mainSaturation: 64,
-      midSaturation: 56,
-      deepSaturation: 50,
-      accentSaturation: 76,
+      mainSaturation: 66,
+      midSaturation: 58,
+      deepSaturation: 52,
+      accentSaturation: 78,
       mainLightness: 66,
       midLightness: 46,
       deepLightness: 24,
@@ -766,10 +808,10 @@ function getThemeToneProfile(themeId) {
 
   if (themeId === "coffee" || themeId === "desert") {
     return {
-      mainSaturation: 72,
-      midSaturation: 60,
+      mainSaturation: 70,
+      midSaturation: 62,
       deepSaturation: 54,
-      accentSaturation: 82,
+      accentSaturation: 80,
       mainLightness: 58,
       midLightness: 42,
       deepLightness: 21,
@@ -781,9 +823,9 @@ function getThemeToneProfile(themeId) {
   }
 
   return {
-    mainSaturation: 88,
-    midSaturation: 78,
-    deepSaturation: 68,
+    mainSaturation: 86,
+    midSaturation: 76,
+    deepSaturation: 66,
     accentSaturation: 92,
     mainLightness: 60,
     midLightness: 42,
@@ -803,7 +845,7 @@ function getThemeHues(themeId, index) {
   }
 
   const base = (index * 31 + 18) % 360;
-  return [base, (base + 42) % 360, (base + 98) % 360];
+  return [base, (base + 28) % 360, (base + 56) % 360];
 }
 
 function enhanceThemesWithMulticolor() {
@@ -815,14 +857,14 @@ function enhanceThemesWithMulticolor() {
     const guideColor = `hsla(${accentHue}, ${tone.accentSaturation}%, ${tone.guideLightness}%, 0.28)`;
 
     Object.assign(theme.vars, {
-      "--page-bg": `radial-gradient(circle at 18% 4%, hsl(${primaryHue} ${tone.mainSaturation}% ${tone.mainLightness}%) 0%, hsl(${secondaryHue} ${tone.midSaturation}% ${tone.midLightness}%) 40%, hsl(${tertiaryHue} ${tone.deepSaturation}% ${tone.deepLightness}%) 100%)`,
+      "--page-bg": `radial-gradient(circle at 18% 4%, hsl(${primaryHue} ${tone.mainSaturation}% ${tone.mainLightness}%) 0%, hsl(${secondaryHue} ${tone.midSaturation}% ${tone.midLightness}%) 34%, hsl(${accentHue} ${Math.max(56, tone.accentSaturation - 24)}% ${Math.max(30, tone.midLightness - 4)}%) 58%, hsl(${tertiaryHue} ${tone.deepSaturation}% ${tone.deepLightness}%) 100%)`,
       "--text-color": tone.textColor,
       "--panel-bg": `linear-gradient(135deg, hsla(${secondaryHue}, ${Math.max(20, tone.midSaturation - 12)}%, ${Math.max(14, tone.deepLightness - 1)}%, 0.8) 0%, hsla(${tertiaryHue}, ${Math.max(18, tone.deepSaturation - 10)}%, ${Math.max(12, tone.deepLightness - 4)}%, 0.84) 100%)`,
       "--subtitle-color": `hsl(${accentHue} ${tone.accentSaturation}% ${tone.subtitleLightness}%)`,
       "--box-border": `hsla(${accentHue}, ${tone.accentSaturation}%, ${Math.max(70, tone.subtitleLightness - 2)}%, 0.46)`,
-      "--box-bg": `radial-gradient(circle at 22% 18%, hsla(${accentHue}, ${Math.max(44, tone.accentSaturation - 8)}%, ${Math.max(56, tone.mainLightness + 6)}%, 0.22) 0%, hsla(${primaryHue}, ${Math.max(35, tone.mainSaturation - 10)}%, ${Math.max(40, tone.mainLightness - 2)}%, 0.17) 34%, hsla(${secondaryHue}, ${Math.max(32, tone.midSaturation - 6)}%, ${Math.max(20, tone.deepLightness + 2)}%, 0.9) 70%, hsla(${tertiaryHue}, ${Math.max(26, tone.deepSaturation - 6)}%, ${Math.max(12, tone.deepLightness - 4)}%, 0.96) 100%)`,
+      "--box-bg": `radial-gradient(circle at 22% 18%, hsla(${accentHue}, ${Math.max(44, tone.accentSaturation - 8)}%, ${Math.max(56, tone.mainLightness + 6)}%, 0.22) 0%, hsla(${primaryHue}, ${Math.max(35, tone.mainSaturation - 10)}%, ${Math.max(40, tone.mainLightness - 2)}%, 0.17) 34%, hsla(${secondaryHue}, ${Math.max(32, tone.midSaturation - 6)}%, ${Math.max(20, tone.deepLightness + 2)}%, 0.9) 64%, hsla(${tertiaryHue}, ${Math.max(26, tone.deepSaturation - 6)}%, ${Math.max(12, tone.deepLightness - 4)}%, 0.96) 100%)`,
       "--controls-border": `hsla(${accentHue}, ${Math.max(36, tone.accentSaturation - 10)}%, ${Math.max(68, tone.subtitleLightness - 4)}%, 0.34)`,
-      "--controls-bg": `linear-gradient(120deg, hsla(${tertiaryHue}, ${Math.max(24, tone.deepSaturation - 12)}%, ${Math.max(20, tone.deepLightness + 4)}%, 0.52) 0%, hsla(${secondaryHue}, ${Math.max(24, tone.midSaturation - 12)}%, ${Math.max(18, tone.deepLightness + 1)}%, 0.5) 100%)`,
+      "--controls-bg": `linear-gradient(120deg, hsla(${tertiaryHue}, ${Math.max(24, tone.deepSaturation - 12)}%, ${Math.max(20, tone.deepLightness + 4)}%, 0.52) 0%, hsla(${secondaryHue}, ${Math.max(24, tone.midSaturation - 12)}%, ${Math.max(18, tone.deepLightness + 1)}%, 0.5) 50%, hsla(${accentHue}, ${Math.max(30, tone.accentSaturation - 24)}%, ${Math.max(20, tone.deepLightness + 6)}%, 0.46) 100%)`,
       "--control-text": "#f0f5ff",
       "--button-bg": `linear-gradient(120deg, hsla(${primaryHue}, ${Math.max(30, tone.mainSaturation - 16)}%, ${Math.max(28, tone.midLightness - 8)}%, 0.62) 0%, hsla(${secondaryHue}, ${Math.max(30, tone.midSaturation - 14)}%, ${Math.max(26, tone.midLightness - 10)}%, 0.58) 100%)`,
       "--button-border": `hsla(${accentHue}, ${Math.max(48, tone.accentSaturation - 8)}%, ${Math.max(72, tone.subtitleLightness - 2)}%, 0.48)`,
@@ -837,6 +879,10 @@ function enhanceThemesWithMulticolor() {
       "--guide-stroke": guideColor,
       "--particle-rgb": `${particleColor[0]}, ${particleColor[1]}, ${particleColor[2]}`
     });
+
+    if (THEME_STYLE_OVERRIDES[theme.id]) {
+      Object.assign(theme.vars, THEME_STYLE_OVERRIDES[theme.id]);
+    }
   });
 }
 
