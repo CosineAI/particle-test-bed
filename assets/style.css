@@ -61,6 +61,40 @@ h1 {
   height: 100%;
 }
 
+.shape-controls {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+.shape-button {
+  border: 1px solid rgba(150, 172, 245, 0.35);
+  background: rgba(39, 53, 98, 0.55);
+  color: #d8e4ff;
+  padding: 0.52rem 1rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+
+.shape-button:hover {
+  background: rgba(60, 82, 150, 0.6);
+  border-color: rgba(172, 192, 255, 0.7);
+}
+
+.shape-button:active {
+  transform: translateY(1px);
+}
+
+.shape-button.is-active {
+  background: rgba(111, 145, 255, 0.28);
+  border-color: rgba(172, 201, 255, 0.95);
+}
+
 footer {
   background: #151b31;
   color: #dbe4ff;

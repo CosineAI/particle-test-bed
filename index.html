@@ -3,16 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Particle Ring Box</title>
+  <title>Particle Shape Box</title>
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
   <main>
-    <h1>Interactive Particle Ring</h1>
-    <p class="subtitle">Move your mouse inside the box and particles will avoid it.</p>
+    <h1>Interactive Particle Shapes</h1>
+    <p class="subtitle">Move your mouse inside the box and particles will avoid it. Choose a shape below.</p>
     <section class="particle-box" id="particle-box">
       <canvas id="particle-canvas"></canvas>
     </section>
+    <div class="shape-controls">
+      <button class="shape-button is-active" type="button" data-shape="ring">Ring</button>
+      <button class="shape-button" type="button" data-shape="ball">Ball</button>
+      <button class="shape-button" type="button" data-shape="square">Square</button>
+    </div>
   </main>
   <footer>
     <p>&copy; 2025 Your Name</p>
