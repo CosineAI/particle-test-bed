@@ -8,47 +8,67 @@ body {
   height: 100vh;
   font-family: system-ui, sans-serif;
   margin: 0;
-  background: linear-gradient(120deg, #f8fafc 70%, #e7eaf2 100%);
-  color: #222;
+  background: radial-gradient(circle at 25% 15%, #242f53 0%, #131a30 46%, #0c1120 100%);
+  color: #e7edff;
   display: flex;
   flex-direction: column;
-}
-
-header {
-  background: #23272f;
-  color: #fff;
-  padding: 1.2rem 0 1.2rem;
-  text-align: center;
-  letter-spacing: 0.02em;
-  box-shadow: 0 2px 10px rgba(40,40,40,0.04);
 }
 
 main {
   flex: 1 0 auto;
-  max-width: 750px;
+  max-width: 900px;
   width: 100%;
   margin: 2.2rem auto 0 auto;
-  background: #fff;
-  padding: 2.8rem 2.2rem 2.4rem;
+  background: rgba(16, 23, 45, 0.82);
+  padding: 2rem 2rem 2.2rem;
   border-radius: 18px;
-  box-shadow: 0 6px 32px 0 rgba(42,54,96,0.07), 0 1.5px 6px 0 rgba(0,0,0,0.03);
+  box-shadow: 0 10px 44px 0 rgba(8, 12, 28, 0.5), inset 0 0 0 1px rgba(155, 178, 255, 0.14);
   display: flex;
   flex-direction: column;
-  justify-content: center;
   min-height: 65vh;
   position: relative;
-  overflow-y: auto;
+  overflow: hidden;
+  backdrop-filter: blur(2px);
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.8rem;
+  line-height: 1.2;
+}
+
+.subtitle {
+  margin: 0.65rem 0 1.1rem;
+  color: #adbce6;
+  font-size: 1rem;
+}
+
+.particle-box {
+  flex: 1;
+  width: 100%;
+  min-height: 420px;
+  border-radius: 14px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(145, 169, 245, 0.34);
+  background: radial-gradient(circle at 40% 25%, rgba(96, 132, 255, 0.18), rgba(22, 33, 68, 0.9) 60%, rgba(13, 20, 42, 0.95) 100%);
+  box-shadow: inset 0 0 42px rgba(46, 73, 155, 0.26);
+}
+
+#particle-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 footer {
-  background: #23272f;
-  color: #fff;
+  background: #151b31;
+  color: #dbe4ff;
   text-align: center;
   padding: 1.25rem 0;
   margin-top: 2.4rem;
-  border-radius: 0 0 18px 18px;
   font-size: 1rem;
-  box-shadow: 0 -2px 12px 0 rgba(40,40,40,0.06);
+  box-shadow: 0 -2px 12px 0 rgba(8, 12, 24, 0.4);
   flex-shrink: 0;
 }
 
@@ -58,4 +78,7 @@ footer {
     padding: 1.2rem 1rem 1.3rem;
   }
 
+  .particle-box {
+    min-height: 340px;
+  }
 }
