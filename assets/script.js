@@ -9,6 +9,8 @@ const avoidanceInput = document.getElementById("avoidance-control");
 const avoidanceValue = document.getElementById("avoidance-value");
 const idleSpeedInput = document.getElementById("idle-speed-control");
 const idleSpeedValue = document.getElementById("idle-speed-value");
+const returnForceInput = document.getElementById("return-force-control");
+const returnForceValue = document.getElementById("return-force-value");
 const ctx = canvas.getContext("2d");
 
 const DEFAULT_PARTICLE_COUNT = 240;
@@ -24,7 +26,8 @@ let activeShape = SHAPE_RING;
 const tuning = {
   inertia: 0.9,
   avoidance: 1.15,
-  idleSpeed: 1
+  idleSpeed: 1,
+  returnForce: 0.017
 };
 
 const mouse = {
@@ -79,6 +82,10 @@ function syncTuningLabels() {
 
   if (idleSpeedValue) {
     idleSpeedValue.textContent = tuning.idleSpeed.toFixed(2);
+  }
+
+  if (returnForceValue) {
+    returnForceValue.textContent = tuning.returnForce.toFixed(3);
   }
 }
 
@@ -176,6 +183,15 @@ function setIdleSpeed(rawValue) {
   syncTuningLabels();
 }
 
+function setReturnForce(rawValue) {
+  if (!Number.isFinite(rawValue)) {
+    return;
+  }
+
+  tuning.returnForce = Math.max(0.004, Math.min(0.04, rawValue / 1000));
+  syncTuningLabels();
+}
+
 function getShapeTarget(particle, t) {
   const idleT = t * tuning.idleSpeed;
 
@@ -211,7 +227,7 @@ function getShapeTarget(particle, t) {
 function updateParticles(time) {
   const t = time * 0.001;
   const mouseEase = 0.08 + (1 - tuning.inertia) * 0.9;
-  const settleStrength = 0.01 + tuning.idleSpeed * 0.007;
+  const settleStrength = tuning.returnForce;
   const damping = tuning.inertia;
 
   if (mouse.inside) {
@@ -347,6 +363,14 @@ if (idleSpeedInput) {
 
   idleSpeedInput.addEventListener("input", (event) => {
     setIdleSpeed(Number(event.target.value));
+  });
+}
+
+if (returnForceInput) {
+  setReturnForce(Number(returnForceInput.value));
+
+  returnForceInput.addEventListener("input", (event) => {
+    setReturnForce(Number(event.target.value));
   });
 }
 
