@@ -3,6 +3,12 @@ const canvas = document.getElementById("particle-canvas");
 const shapeButtons = document.querySelectorAll(".shape-button");
 const particleCountInput = document.getElementById("particle-count");
 const particleCountValue = document.getElementById("particle-count-value");
+const inertiaInput = document.getElementById("inertia-control");
+const inertiaValue = document.getElementById("inertia-value");
+const avoidanceInput = document.getElementById("avoidance-control");
+const avoidanceValue = document.getElementById("avoidance-value");
+const idleSpeedInput = document.getElementById("idle-speed-control");
+const idleSpeedValue = document.getElementById("idle-speed-value");
 const ctx = canvas.getContext("2d");
 
 const DEFAULT_PARTICLE_COUNT = 240;
@@ -14,6 +20,12 @@ const SHAPE_BALL = "ball";
 const SHAPE_SQUARE = "square";
 
 let activeShape = SHAPE_RING;
+
+const tuning = {
+  inertia: 0.9,
+  avoidance: 1.15,
+  idleSpeed: 1
+};
 
 const mouse = {
   x: 0,
@@ -51,7 +63,23 @@ function randomParticleSize() {
 }
 
 function syncParticleCountLabel() {
-  particleCountValue.textContent = String(particleCount);
+  if (particleCountValue) {
+    particleCountValue.textContent = String(particleCount);
+  }
+}
+
+function syncTuningLabels() {
+  if (inertiaValue) {
+    inertiaValue.textContent = tuning.inertia.toFixed(2);
+  }
+
+  if (avoidanceValue) {
+    avoidanceValue.textContent = tuning.avoidance.toFixed(2);
+  }
+
+  if (idleSpeedValue) {
+    idleSpeedValue.textContent = tuning.idleSpeed.toFixed(2);
+  }
 }
 
 function resizeCanvas() {
@@ -117,17 +145,43 @@ function setParticleCount(nextCount) {
   const normalizedCount = Math.max(20, Math.round(nextCount));
   particleCount = normalizedCount;
 
-  if (particleCountValue) {
-    particleCountValue.textContent = String(normalizedCount);
-  }
-
+  syncParticleCountLabel();
   createParticles();
 }
 
+function setInertia(rawValue) {
+  if (!Number.isFinite(rawValue)) {
+    return;
+  }
+
+  tuning.inertia = Math.max(0.84, Math.min(0.97, rawValue / 100));
+  syncTuningLabels();
+}
+
+function setAvoidance(rawValue) {
+  if (!Number.isFinite(rawValue)) {
+    return;
+  }
+
+  tuning.avoidance = Math.max(0.2, Math.min(2.6, rawValue / 100));
+  syncTuningLabels();
+}
+
+function setIdleSpeed(rawValue) {
+  if (!Number.isFinite(rawValue)) {
+    return;
+  }
+
+  tuning.idleSpeed = Math.max(0.2, Math.min(2.2, rawValue / 100));
+  syncTuningLabels();
+}
+
 function getShapeTarget(particle, t) {
+  const idleT = t * tuning.idleSpeed;
+
   if (activeShape === SHAPE_BALL) {
-    const angle = particle.diskAngle + Math.sin(t * 0.45 + particle.wobbleSeed) * 0.08;
-    const radialDrift = 1 + Math.sin(t * particle.phaseSpeed + particle.wobbleSeed) * 0.03;
+    const angle = particle.diskAngle + idleT * 0.22 + Math.sin(idleT * 0.45 + particle.wobbleSeed) * 0.08;
+    const radialDrift = 1 + Math.sin(idleT * particle.phaseSpeed + particle.wobbleSeed) * 0.03;
     const radius = ballRadius * particle.diskRadiusFactor * radialDrift;
 
     return {
@@ -138,35 +192,39 @@ function getShapeTarget(particle, t) {
 
   if (activeShape === SHAPE_SQUARE) {
     return {
-      x: centerX + particle.squareX * squareHalf + Math.sin(t * particle.phaseSpeed + particle.wobbleSeed) * 3.5,
-      y: centerY + particle.squareY * squareHalf + Math.cos(t * (particle.phaseSpeed * 0.9) + particle.wobbleSeed) * 3.5
+      x: centerX + particle.squareX * squareHalf + Math.sin(idleT * particle.phaseSpeed + particle.wobbleSeed) * 3.5,
+      y: centerY + particle.squareY * squareHalf + Math.cos(idleT * (particle.phaseSpeed * 0.9) + particle.wobbleSeed) * 3.5
     };
   }
 
-  const wobble = Math.sin(t * particle.phaseSpeed + particle.wobbleSeed) * 7;
-  const angleDrift = Math.sin(t * 0.35 + particle.wobbleSeed) * 0.045;
+  const clockwiseRotation = idleT * 0.55;
+  const wobble = Math.sin(idleT * particle.phaseSpeed + particle.wobbleSeed) * 7;
+  const angleDrift = Math.sin(idleT * 0.35 + particle.wobbleSeed) * 0.045;
   const radius = ringRadius + particle.ringOffset + wobble;
 
   return {
-    x: centerX + Math.cos(particle.ringAngle + angleDrift) * radius,
-    y: centerY + Math.sin(particle.ringAngle + angleDrift) * radius
+    x: centerX + Math.cos(particle.ringAngle + clockwiseRotation + angleDrift) * radius,
+    y: centerY + Math.sin(particle.ringAngle + clockwiseRotation + angleDrift) * radius
   };
 }
 
 function updateParticles(time) {
   const t = time * 0.001;
+  const mouseEase = 0.08 + (1 - tuning.inertia) * 0.9;
+  const settleStrength = 0.01 + tuning.idleSpeed * 0.007;
+  const damping = tuning.inertia;
 
   if (mouse.inside) {
-    mouse.x += (mouse.targetX - mouse.x) * 0.14;
-    mouse.y += (mouse.targetY - mouse.y) * 0.14;
+    mouse.x += (mouse.targetX - mouse.x) * mouseEase;
+    mouse.y += (mouse.targetY - mouse.y) * mouseEase;
   }
 
   for (let i = 0; i < particles.length; i += 1) {
     const particle = particles[i];
     const target = getShapeTarget(particle, t);
 
-    particle.vx += (target.x - particle.x) * 0.015;
-    particle.vy += (target.y - particle.y) * 0.015;
+    particle.vx += (target.x - particle.x) * settleStrength;
+    particle.vy += (target.y - particle.y) * settleStrength;
 
     if (mouse.inside) {
       const dx = particle.x - mouse.x;
@@ -176,14 +234,14 @@ function updateParticles(time) {
 
       if (distanceSq < radiusSq) {
         const distance = Math.sqrt(distanceSq) || 0.0001;
-        const strength = (1 - distance / mouse.radius) * 1.15;
+        const strength = (1 - distance / mouse.radius) * tuning.avoidance;
         particle.vx += (dx / distance) * strength;
         particle.vy += (dy / distance) * strength;
       }
     }
 
-    particle.vx *= 0.9;
-    particle.vy *= 0.9;
+    particle.vx *= damping;
+    particle.vy *= damping;
     particle.x += particle.vx;
     particle.y += particle.vy;
 
@@ -261,16 +319,38 @@ if (particleCountInput) {
     particleCount = initialParticleCount;
   }
 
-  if (particleCountValue) {
-    particleCountValue.textContent = String(particleCount);
-  }
+  syncParticleCountLabel();
 
   particleCountInput.addEventListener("input", (event) => {
     setParticleCount(Number(event.target.value));
   });
 }
 
+if (inertiaInput) {
+  setInertia(Number(inertiaInput.value));
 
+  inertiaInput.addEventListener("input", (event) => {
+    setInertia(Number(event.target.value));
+  });
+}
+
+if (avoidanceInput) {
+  setAvoidance(Number(avoidanceInput.value));
+
+  avoidanceInput.addEventListener("input", (event) => {
+    setAvoidance(Number(event.target.value));
+  });
+}
+
+if (idleSpeedInput) {
+  setIdleSpeed(Number(idleSpeedInput.value));
+
+  idleSpeedInput.addEventListener("input", (event) => {
+    setIdleSpeed(Number(event.target.value));
+  });
+}
+
+syncTuningLabels();
 
 box.addEventListener("pointerenter", (event) => {
   const rect = box.getBoundingClientRect();
@@ -301,6 +381,5 @@ window.addEventListener("resize", () => {
 });
 
 resizeCanvas();
-syncParticleCountLabel();
 createParticles();
 requestAnimationFrame(tick);

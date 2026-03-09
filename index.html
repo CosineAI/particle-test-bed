@@ -24,7 +24,20 @@
         <input id="particle-count" type="range" min="80" max="700" step="10" value="240">
       </label>
     </div>
-    
+    <div class="tuning-controls">
+      <label class="tuning-control" for="inertia-control">
+        <span>Inertia: <output id="inertia-value" for="inertia-control">0.90</output></span>
+        <input id="inertia-control" type="range" min="84" max="97" step="1" value="90">
+      </label>
+      <label class="tuning-control" for="avoidance-control">
+        <span>Avoidance: <output id="avoidance-value" for="avoidance-control">1.15</output></span>
+        <input id="avoidance-control" type="range" min="20" max="260" step="5" value="115">
+      </label>
+      <label class="tuning-control" for="idle-speed-control">
+        <span>Speed at rest: <output id="idle-speed-value" for="idle-speed-control">1.00</output></span>
+        <input id="idle-speed-control" type="range" min="20" max="220" step="5" value="100">
+      </label>
+    </div>
   </main>
   <footer>
     <p>&copy; 2025 Your Name</p>
