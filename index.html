@@ -13,10 +13,20 @@
     <section class="particle-box" id="particle-box">
       <canvas id="particle-canvas"></canvas>
     </section>
-    <div class="shape-controls">
-      <button class="shape-button is-active" type="button" data-shape="ring">Ring</button>
-      <button class="shape-button" type="button" data-shape="ball">Ball</button>
-      <button class="shape-button" type="button" data-shape="square">Square</button>
+    <div class="controls-row">
+      <div class="shape-controls">
+        <button class="shape-button is-active" type="button" data-shape="ring">Ring</button>
+        <button class="shape-button" type="button" data-shape="ball">Ball</button>
+        <button class="shape-button" type="button" data-shape="square">Square</button>
+      </div>
+      <label class="count-control" for="particle-count">
+        <span>Particles: <output id="particle-count-value" for="particle-count">240</output></span>
+        <input id="particle-count" type="range" min="80" max="700" step="10" value="240">
+      </label>
+    </div>
+    <div class="count-controls">
+      <label class="count-label" for="particle-count">Particles: <span id="particle-count-value">240</span></label>
+      <input id="particle-count" class="count-slider" type="range" min="120" max="800" step="10" value="240">
     </div>
   </main>
   <footer>

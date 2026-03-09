@@ -1,9 +1,12 @@
 const box = document.getElementById("particle-box");
 const canvas = document.getElementById("particle-canvas");
 const shapeButtons = document.querySelectorAll(".shape-button");
+const particleCountInput = document.getElementById("particle-count");
+const particleCountValue = document.getElementById("particle-count-value");
 const ctx = canvas.getContext("2d");
 
-const PARTICLE_COUNT = 240;
+const DEFAULT_PARTICLE_COUNT = 240;
+let particleCount = DEFAULT_PARTICLE_COUNT;
 const particles = [];
 
 const SHAPE_RING = "ring";
@@ -47,6 +50,10 @@ function randomParticleSize() {
   return random(3.4, 5.8);
 }
 
+function syncParticleCountLabel() {
+  particleCountValue.textContent = String(particleCount);
+}
+
 function resizeCanvas() {
   const rect = box.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
@@ -77,8 +84,8 @@ function resizeCanvas() {
 function createParticles() {
   particles.length = 0;
 
-  for (let i = 0; i < PARTICLE_COUNT; i += 1) {
-    const ringAngle = (i / PARTICLE_COUNT) * Math.PI * 2 + random(-0.12, 0.12);
+  for (let i = 0; i < particleCount; i += 1) {
+    const ringAngle = (i / particleCount) * Math.PI * 2 + random(-0.12, 0.12);
     const ringOffset = random(-32, 32);
     const diskAngle = random(0, Math.PI * 2);
     const diskRadiusFactor = Math.sqrt(Math.random());
@@ -100,6 +107,21 @@ function createParticles() {
       wobbleSeed: random(0, Math.PI * 2)
     });
   }
+}
+
+function setParticleCount(nextCount) {
+  if (!Number.isFinite(nextCount)) {
+    return;
+  }
+
+  const normalizedCount = Math.max(20, Math.round(nextCount));
+  particleCount = normalizedCount;
+
+  if (particleCountValue) {
+    particleCountValue.textContent = String(normalizedCount);
+  }
+
+  createParticles();
 }
 
 function getShapeTarget(particle, t) {
@@ -232,6 +254,28 @@ shapeButtons.forEach((button) => {
   });
 });
 
+if (particleCountInput) {
+  const initialParticleCount = Number(particleCountInput.value);
+
+  if (Number.isFinite(initialParticleCount)) {
+    particleCount = initialParticleCount;
+  }
+
+  if (particleCountValue) {
+    particleCountValue.textContent = String(particleCount);
+  }
+
+  particleCountInput.addEventListener("input", (event) => {
+    setParticleCount(Number(event.target.value));
+  });
+}
+
+particleCountSlider.addEventListener("input", () => {
+  particleCount = Number(particleCountSlider.value);
+  syncParticleCountLabel();
+  createParticles();
+});
+
 box.addEventListener("pointerenter", (event) => {
   const rect = box.getBoundingClientRect();
   const x = event.clientX - rect.left;
@@ -261,5 +305,6 @@ window.addEventListener("resize", () => {
 });
 
 resizeCanvas();
+syncParticleCountLabel();
 createParticles();
 requestAnimationFrame(tick);

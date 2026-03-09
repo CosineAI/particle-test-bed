@@ -61,12 +61,61 @@ h1 {
   height: 100%;
 }
 
-.shape-controls {
+.controls-row {
   margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.shape-controls {
   display: flex;
   justify-content: center;
   gap: 0.7rem;
   flex-wrap: wrap;
+}
+
+.count-control {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: #d8e4ff;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.count-control output {
+  min-width: 2.6ch;
+  text-align: right;
+  display: inline-block;
+}
+
+#particle-count {
+  width: 180px;
+  accent-color: #8ab2ff;
+}
+
+.count-controls {
+  margin-top: 0.9rem;
+  padding: 0.75rem 0.9rem 0.8rem;
+  border-radius: 12px;
+  border: 1px solid rgba(150, 172, 245, 0.2);
+  background: rgba(25, 36, 70, 0.5);
+}
+
+.count-label {
+  display: block;
+  text-align: center;
+  color: #cfdcff;
+  font-size: 0.92rem;
+  margin-bottom: 0.45rem;
+}
+
+.count-slider {
+  width: 100%;
+  accent-color: #86a5ff;
 }
 
 .shape-button {
@@ -110,6 +159,10 @@ footer {
   main {
     max-width: 98vw;
     padding: 1.2rem 1rem 1.3rem;
+  }
+
+  .controls-row {
+    justify-content: center;
   }
 
   .particle-box {
