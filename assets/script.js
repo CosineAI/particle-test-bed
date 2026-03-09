@@ -22,6 +22,20 @@ function random(min, max) {
   return Math.random() * (max - min) + min;
 }
 
+function randomParticleSize() {
+  const roll = Math.random();
+
+  if (roll < 0.58) {
+    return random(0.8, 1.9);
+  }
+
+  if (roll < 0.9) {
+    return random(1.9, 3.4);
+  }
+
+  return random(3.4, 5.8);
+}
+
 function resizeCanvas() {
   const rect = box.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
@@ -57,7 +71,7 @@ function createParticles() {
       vy: random(-0.5, 0.5),
       angle,
       baseRadius,
-      size: random(1.2, 2.7),
+      size: randomParticleSize(),
       alpha: random(0.4, 0.95),
       phaseSpeed: random(0.8, 1.5),
       wobbleSeed: random(0, Math.PI * 2)
