@@ -1,3 +1,31 @@
+:root {
+  --page-bg: radial-gradient(circle at 25% 15%, #242f53 0%, #131a30 46%, #0c1120 100%);
+  --text-color: #e7edff;
+  --panel-bg: rgba(16, 23, 45, 0.82);
+  --panel-shadow: 0 10px 44px 0 rgba(8, 12, 28, 0.5);
+  --panel-outline: inset 0 0 0 1px rgba(155, 178, 255, 0.14);
+  --subtitle-color: #adbce6;
+  --box-border: rgba(145, 169, 245, 0.34);
+  --box-bg: radial-gradient(circle at 40% 25%, rgba(96, 132, 255, 0.18), rgba(22, 33, 68, 0.9) 60%, rgba(13, 20, 42, 0.95) 100%);
+  --box-shadow: inset 0 0 42px rgba(46, 73, 155, 0.26);
+  --control-text: #d8e4ff;
+  --controls-border: rgba(150, 172, 245, 0.2);
+  --controls-bg: rgba(25, 36, 70, 0.5);
+  --button-border: rgba(150, 172, 245, 0.35);
+  --button-bg: rgba(39, 53, 98, 0.55);
+  --button-color: #d8e4ff;
+  --button-hover-bg: rgba(60, 82, 150, 0.6);
+  --button-hover-border: rgba(172, 192, 255, 0.7);
+  --button-active-bg: rgba(111, 145, 255, 0.28);
+  --button-active-border: rgba(172, 201, 255, 0.95);
+  --footer-bg: #151b31;
+  --footer-color: #dbe4ff;
+  --footer-shadow: 0 -2px 12px 0 rgba(8, 12, 24, 0.4);
+  --range-accent: #8ab2ff;
+  --guide-stroke: rgba(132, 160, 250, 0.2);
+  --particle-rgb: 140, 214, 255;
+}
+
 html, body {
   height: 100%;
   margin: 0;
@@ -8,8 +36,8 @@ body {
   height: 100vh;
   font-family: system-ui, sans-serif;
   margin: 0;
-  background: radial-gradient(circle at 25% 15%, #242f53 0%, #131a30 46%, #0c1120 100%);
-  color: #e7edff;
+  background: var(--page-bg);
+  color: var(--text-color);
   display: flex;
   flex-direction: column;
 }
@@ -19,10 +47,10 @@ main {
   max-width: 900px;
   width: 100%;
   margin: 2.2rem auto 0 auto;
-  background: rgba(16, 23, 45, 0.82);
+  background: var(--panel-bg);
   padding: 2rem 2rem 2.2rem;
   border-radius: 18px;
-  box-shadow: 0 10px 44px 0 rgba(8, 12, 28, 0.5), inset 0 0 0 1px rgba(155, 178, 255, 0.14);
+  box-shadow: var(--panel-shadow), var(--panel-outline);
   display: flex;
   flex-direction: column;
   min-height: 65vh;
@@ -39,7 +67,7 @@ h1 {
 
 .subtitle {
   margin: 0.65rem 0 1.1rem;
-  color: #adbce6;
+  color: var(--subtitle-color);
   font-size: 1rem;
 }
 
@@ -50,9 +78,9 @@ h1 {
   border-radius: 14px;
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(145, 169, 245, 0.34);
-  background: radial-gradient(circle at 40% 25%, rgba(96, 132, 255, 0.18), rgba(22, 33, 68, 0.9) 60%, rgba(13, 20, 42, 0.95) 100%);
-  box-shadow: inset 0 0 42px rgba(46, 73, 155, 0.26);
+  border: 1px solid var(--box-border);
+  background: var(--box-bg);
+  box-shadow: var(--box-shadow);
 }
 
 #particle-canvas {
@@ -77,11 +105,12 @@ h1 {
   flex-wrap: wrap;
 }
 
-.count-control {
+.count-control,
+.theme-control {
   display: flex;
   align-items: center;
   gap: 0.7rem;
-  color: #d8e4ff;
+  color: var(--control-text);
   font-size: 0.95rem;
   font-weight: 600;
 }
@@ -94,15 +123,26 @@ h1 {
 
 #particle-count {
   width: 180px;
-  accent-color: #8ab2ff;
+  accent-color: var(--range-accent);
+}
+
+.theme-control select {
+  border: 1px solid var(--button-border);
+  background: var(--button-bg);
+  color: var(--button-color);
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding: 0.42rem 0.55rem;
+  min-width: 160px;
 }
 
 .tuning-controls {
   margin-top: 0.9rem;
   padding: 0.8rem 0.9rem 0.95rem;
   border-radius: 12px;
-  border: 1px solid rgba(150, 172, 245, 0.2);
-  background: rgba(25, 36, 70, 0.5);
+  border: 1px solid var(--controls-border);
+  background: var(--controls-bg);
   display: grid;
   grid-template-columns: repeat(5, minmax(130px, 1fr));
   gap: 0.75rem;
@@ -112,7 +152,7 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
-  color: #d8e4ff;
+  color: var(--control-text);
   font-size: 0.9rem;
   font-weight: 600;
 }
@@ -132,13 +172,13 @@ h1 {
 
 .tuning-control input[type="range"] {
   width: 100%;
-  accent-color: #86a5ff;
+  accent-color: var(--range-accent);
 }
 
 .shape-button {
-  border: 1px solid rgba(150, 172, 245, 0.35);
-  background: rgba(39, 53, 98, 0.55);
-  color: #d8e4ff;
+  border: 1px solid var(--button-border);
+  background: var(--button-bg);
+  color: var(--button-color);
   padding: 0.52rem 1rem;
   border-radius: 999px;
   font-size: 0.95rem;
@@ -148,8 +188,8 @@ h1 {
 }
 
 .shape-button:hover {
-  background: rgba(60, 82, 150, 0.6);
-  border-color: rgba(172, 192, 255, 0.7);
+  background: var(--button-hover-bg);
+  border-color: var(--button-hover-border);
 }
 
 .shape-button:active {
@@ -157,18 +197,18 @@ h1 {
 }
 
 .shape-button.is-active {
-  background: rgba(111, 145, 255, 0.28);
-  border-color: rgba(172, 201, 255, 0.95);
+  background: var(--button-active-bg);
+  border-color: var(--button-active-border);
 }
 
 footer {
-  background: #151b31;
-  color: #dbe4ff;
+  background: var(--footer-bg);
+  color: var(--footer-color);
   text-align: center;
   padding: 1.25rem 0;
   margin-top: 2.4rem;
   font-size: 1rem;
-  box-shadow: 0 -2px 12px 0 rgba(8, 12, 24, 0.4);
+  box-shadow: var(--footer-shadow);
   flex-shrink: 0;
 }
 
