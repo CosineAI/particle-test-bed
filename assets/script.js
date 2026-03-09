@@ -21,6 +21,13 @@ const noisinessValue = document.getElementById("noisiness-value");
 const noisinessNumberInput = document.getElementById("noisiness-number");
 const themeSelect = document.getElementById("theme-select");
 const mouseForceSelect = document.getElementById("mouse-force-select");
+const themeEditorPageStartInput = document.getElementById("theme-editor-page-start");
+const themeEditorPageMidInput = document.getElementById("theme-editor-page-mid");
+const themeEditorPageEndInput = document.getElementById("theme-editor-page-end");
+const themeEditorAccentInput = document.getElementById("theme-editor-accent");
+const themeEditorPanelInput = document.getElementById("theme-editor-panel");
+const themeEditorParticleInput = document.getElementById("theme-editor-particle");
+const themeEditorResetButton = document.getElementById("theme-editor-reset");
 const ctx = canvas.getContext("2d");
 
 const DEFAULT_PARTICLE_COUNT = 240;
@@ -52,6 +59,7 @@ const MOUSE_FORCE_OPTIONS = [
 
 let activeShape = SHAPE_RING;
 let activeMouseForce = FORCE_CIRCULAR_REPULSION;
+let activeThemeId = "blue";
 
 const tuning = {
   inertia: 0.9,
@@ -707,6 +715,40 @@ function hslToRgb(h, s, l) {
   ];
 }
 
+function rgbToHex(red, green, blue) {
+  const toHex = (value) => {
+    const clamped = Math.max(0, Math.min(255, value));
+    return clamped.toString(16).padStart(2, "0");
+  };
+
+  return `#${toHex(red)}${toHex(green)}${toHex(blue)}`;
+}
+
+function hslToHex(h, s, l) {
+  const [red, green, blue] = hslToRgb(h, s, l);
+  return rgbToHex(red, green, blue);
+}
+
+function hexToRgb(hex) {
+  const clean = (hex || "").replace("#", "").trim();
+  const normalized = clean.length === 3 ? clean.split("").map((piece) => piece + piece).join("") : clean;
+
+  if (!/^[0-9a-fA-F]{6}$/.test(normalized)) {
+    return { r: 255, g: 255, b: 255 };
+  }
+
+  return {
+    r: parseInt(normalized.slice(0, 2), 16),
+    g: parseInt(normalized.slice(2, 4), 16),
+    b: parseInt(normalized.slice(4, 6), 16)
+  };
+}
+
+function hexToRgba(hex, alpha) {
+  const { r, g, b } = hexToRgb(hex);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
 const THEME_HUE_PRESETS = {
   blue: [220, 205, 238],
   synthwave: [316, 286, 198],
@@ -848,6 +890,76 @@ function getThemeHues(themeId, index) {
   return [base, (base + 28) % 360, (base + 56) % 360];
 }
 
+const THEME_EDITOR_OVERRIDES = {
+  rainbow: {
+    pageStart: "#ff3b3b",
+    pageMid: "#2bc6ff",
+    pageEnd: "#3e1e86",
+    accent: "#ffe34d",
+    panel: "#313a8f",
+    particle: "#f5f8ff"
+  },
+  sunset: {
+    pageStart: "#ff5d3b",
+    pageMid: "#ff9e29",
+    pageEnd: "#4d1e43",
+    accent: "#ffcf6a",
+    panel: "#8f4a42",
+    particle: "#ffe8bd"
+  },
+  midnight: {
+    pageStart: "#7440d9",
+    pageMid: "#2e2a72",
+    pageEnd: "#0f1025",
+    accent: "#c8bcff",
+    panel: "#3a2e75",
+    particle: "#f7f9ff"
+  }
+};
+
+function buildThemeEditorPalette(theme, index) {
+  const [primaryHue, secondaryHue, tertiaryHue] = getThemeHues(theme.id, index);
+  const tone = getThemeToneProfile(theme.id);
+  const accentHue = (secondaryHue + 18) % 360;
+
+  return {
+    pageStart: hslToHex(primaryHue, tone.mainSaturation, tone.mainLightness),
+    pageMid: hslToHex(secondaryHue, tone.midSaturation, tone.midLightness),
+    pageEnd: hslToHex(tertiaryHue, tone.deepSaturation, Math.max(8, tone.deepLightness)),
+    accent: hslToHex(accentHue, tone.accentSaturation, Math.max(54, tone.mainLightness + 6)),
+    panel: hslToHex(secondaryHue, Math.max(28, tone.midSaturation - 18), Math.max(18, tone.deepLightness + 5)),
+    particle: hslToHex(accentHue, Math.min(98, tone.accentSaturation + 4), tone.particleLightness)
+  };
+}
+
+function buildThemeVarsFromEditorPalette(palette) {
+  const particleColor = hexToRgb(palette.particle);
+
+  return {
+    "--page-bg": `radial-gradient(circle at 18% 4%, ${palette.pageStart} 0%, ${palette.pageMid} 38%, ${palette.pageEnd} 100%)`,
+    "--text-color": "#f6f9ff",
+    "--panel-bg": `linear-gradient(135deg, ${hexToRgba(palette.panel, 0.82)} 0%, ${hexToRgba(palette.pageEnd, 0.86)} 100%)`,
+    "--subtitle-color": palette.accent,
+    "--box-border": hexToRgba(palette.accent, 0.46),
+    "--box-bg": `radial-gradient(circle at 22% 18%, ${hexToRgba(palette.accent, 0.24)} 0%, ${hexToRgba(palette.pageStart, 0.18)} 34%, ${hexToRgba(palette.pageMid, 0.22)} 64%, ${hexToRgba(palette.pageEnd, 0.96)} 100%)`,
+    "--controls-border": hexToRgba(palette.accent, 0.34),
+    "--controls-bg": `linear-gradient(120deg, ${hexToRgba(palette.pageEnd, 0.54)} 0%, ${hexToRgba(palette.pageMid, 0.5)} 50%, ${hexToRgba(palette.panel, 0.46)} 100%)`,
+    "--control-text": "#f0f5ff",
+    "--button-bg": `linear-gradient(120deg, ${hexToRgba(palette.pageStart, 0.62)} 0%, ${hexToRgba(palette.pageMid, 0.58)} 100%)`,
+    "--button-border": hexToRgba(palette.accent, 0.48),
+    "--button-color": "#f7fbff",
+    "--button-hover-bg": `linear-gradient(120deg, ${hexToRgba(palette.pageStart, 0.72)} 0%, ${hexToRgba(palette.pageMid, 0.66)} 100%)`,
+    "--button-hover-border": hexToRgba(palette.accent, 0.88),
+    "--button-active-bg": `linear-gradient(120deg, ${hexToRgba(palette.accent, 0.38)} 0%, ${hexToRgba(palette.pageStart, 0.32)} 100%)`,
+    "--button-active-border": hexToRgba(palette.accent, 0.98),
+    "--footer-bg": `linear-gradient(120deg, ${hexToRgba(palette.pageEnd, 0.95)} 0%, ${hexToRgba(palette.pageMid, 0.9)} 100%)`,
+    "--footer-color": "#f2f6ff",
+    "--range-accent": palette.accent,
+    "--guide-stroke": hexToRgba(palette.accent, 0.3),
+    "--particle-rgb": `${particleColor.r}, ${particleColor.g}, ${particleColor.b}`
+  };
+}
+
 function enhanceThemesWithMulticolor() {
   THEMES.forEach((theme, index) => {
     const [primaryHue, secondaryHue, tertiaryHue] = getThemeHues(theme.id, index);
@@ -888,6 +1000,22 @@ function enhanceThemesWithMulticolor() {
 
 enhanceThemesWithMulticolor();
 
+function initializeThemeEditorState() {
+  THEMES.forEach((theme, index) => {
+    const basePalette = buildThemeEditorPalette(theme, index);
+    const mergedPalette = {
+      ...basePalette,
+      ...(THEME_EDITOR_OVERRIDES[theme.id] || {})
+    };
+
+    theme.editorPalette = { ...mergedPalette };
+    theme.defaultEditorPalette = { ...mergedPalette };
+    theme.defaultVars = { ...theme.vars };
+  });
+}
+
+initializeThemeEditorState();
+
 function refreshThemeColors() {
   const computedStyles = getComputedStyle(document.documentElement);
   const nextGuideStroke = computedStyles.getPropertyValue("--guide-stroke").trim();
@@ -906,6 +1034,8 @@ function applyTheme(themeId) {
   const chosenTheme = THEMES.find((theme) => theme.id === themeId) || THEMES[0];
   const root = document.documentElement;
 
+  activeThemeId = chosenTheme.id;
+
   Object.entries(chosenTheme.vars).forEach(([cssVar, value]) => {
     root.style.setProperty(cssVar, value);
   });
@@ -915,6 +1045,81 @@ function applyTheme(themeId) {
   }
 
   refreshThemeColors();
+  syncThemeEditorInputs(chosenTheme.id);
+}
+
+function syncThemeEditorInputs(themeId) {
+  const theme = THEMES.find((candidate) => candidate.id === themeId);
+
+  if (!theme || !theme.editorPalette) {
+    return;
+  }
+
+  const palette = theme.editorPalette;
+
+  if (themeEditorPageStartInput) {
+    themeEditorPageStartInput.value = palette.pageStart;
+  }
+
+  if (themeEditorPageMidInput) {
+    themeEditorPageMidInput.value = palette.pageMid;
+  }
+
+  if (themeEditorPageEndInput) {
+    themeEditorPageEndInput.value = palette.pageEnd;
+  }
+
+  if (themeEditorAccentInput) {
+    themeEditorAccentInput.value = palette.accent;
+  }
+
+  if (themeEditorPanelInput) {
+    themeEditorPanelInput.value = palette.panel;
+  }
+
+  if (themeEditorParticleInput) {
+    themeEditorParticleInput.value = palette.particle;
+  }
+}
+
+function readThemeEditorPaletteFromInputs() {
+  return {
+    pageStart: themeEditorPageStartInput ? themeEditorPageStartInput.value : "#3f4dff",
+    pageMid: themeEditorPageMidInput ? themeEditorPageMidInput.value : "#4f3fd8",
+    pageEnd: themeEditorPageEndInput ? themeEditorPageEndInput.value : "#181a36",
+    accent: themeEditorAccentInput ? themeEditorAccentInput.value : "#9ab2ff",
+    panel: themeEditorPanelInput ? themeEditorPanelInput.value : "#2f3570",
+    particle: themeEditorParticleInput ? themeEditorParticleInput.value : "#b2d8ff"
+  };
+}
+
+function applyThemeEditorPalette(themeId, palette) {
+  const theme = THEMES.find((candidate) => candidate.id === themeId);
+
+  if (!theme) {
+    return;
+  }
+
+  const nextPalette = {
+    ...(theme.editorPalette || {}),
+    ...palette
+  };
+
+  theme.editorPalette = nextPalette;
+  Object.assign(theme.vars, buildThemeVarsFromEditorPalette(nextPalette));
+  applyTheme(themeId);
+}
+
+function resetThemeEditor(themeId) {
+  const theme = THEMES.find((candidate) => candidate.id === themeId);
+
+  if (!theme || !theme.defaultVars || !theme.defaultEditorPalette) {
+    return;
+  }
+
+  theme.vars = { ...theme.defaultVars };
+  theme.editorPalette = { ...theme.defaultEditorPalette };
+  applyTheme(theme.id);
 }
 
 function syncParticleCountLabel() {
@@ -1462,6 +1667,31 @@ if (noisinessInput) {
 if (noisinessNumberInput) {
   noisinessNumberInput.addEventListener("input", (event) => {
     setNoisiness(Number(event.target.value) * 100);
+  });
+}
+
+const themeEditorInputs = [
+  themeEditorPageStartInput,
+  themeEditorPageMidInput,
+  themeEditorPageEndInput,
+  themeEditorAccentInput,
+  themeEditorPanelInput,
+  themeEditorParticleInput
+];
+
+themeEditorInputs.forEach((input) => {
+  if (!input) {
+    return;
+  }
+
+  input.addEventListener("input", () => {
+    applyThemeEditorPalette(activeThemeId, readThemeEditorPaletteFromInputs());
+  });
+});
+
+if (themeEditorResetButton) {
+  themeEditorResetButton.addEventListener("click", () => {
+    resetThemeEditor(activeThemeId);
   });
 }
 

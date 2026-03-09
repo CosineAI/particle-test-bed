@@ -214,6 +214,65 @@ h1 {
   accent-color: var(--range-accent);
 }
 
+.theme-editor {
+  margin-top: 0.9rem;
+  padding: 0.8rem 0.9rem 0.95rem;
+  border-radius: 12px;
+  border: 1px solid var(--controls-border);
+  background: var(--controls-bg);
+}
+
+.theme-editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-bottom: 0.75rem;
+}
+
+.theme-editor-title {
+  margin: 0;
+  color: var(--control-text);
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.theme-editor-reset {
+  border: 1px solid var(--button-border);
+  background: var(--button-bg);
+  color: var(--button-color);
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.theme-editor-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.theme-editor-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  color: var(--control-text);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.theme-editor-field input[type="color"] {
+  width: 100%;
+  height: 2.1rem;
+  border: 1px solid var(--button-border);
+  border-radius: 8px;
+  background: transparent;
+  padding: 0.14rem;
+  cursor: pointer;
+}
+
 .shape-button {
   border: 1px solid var(--button-border);
   background: var(--button-bg);
@@ -269,6 +328,10 @@ footer {
 
   .tuning-controls {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .theme-editor-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .particle-box {
