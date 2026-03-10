@@ -3,12 +3,126 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>My Static Site</title>
+  <title>Particle Shape Box</title>
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
   <main>
-    <h1>Welcome to Your Static Site</h1>
+    <h1>Interactive Particle Shapes</h1>
+    <p class="subtitle">Move your mouse inside the box and particles will avoid it. Choose a shape below.</p>
+    <section class="particle-box" id="particle-box">
+      <canvas id="particle-canvas"></canvas>
+    </section>
+    <div class="controls-row">
+      <div class="shape-controls">
+        <button class="shape-button is-active" type="button" data-shape="ring">Ring</button>
+        <button class="shape-button" type="button" data-shape="ball">Ball</button>
+        <button class="shape-button" type="button" data-shape="square">Square</button>
+        <button class="shape-button" type="button" data-shape="line">Line</button>
+      </div>
+      <label class="theme-control" for="theme-select">
+        <span>Theme</span>
+        <select id="theme-select"></select>
+      </label>
+      <label class="force-control" for="mouse-force-select">
+        <span>Mouse force</span>
+        <select id="mouse-force-select"></select>
+      </label>
+    </div>
+    <div class="tuning-controls">
+      <label class="count-control" for="particle-count">
+        <span>
+          Particles:
+          <span class="value-readout">
+            <output id="particle-count-value" for="particle-count">240</output>
+            <input class="control-value-input" id="particle-count-number" type="number" min="80" max="700" step="10" value="240">
+          </span>
+        </span>
+        <input id="particle-count" type="range" min="80" max="700" step="10" value="240">
+      </label>
+      <label class="tuning-control" for="inertia-control">
+        <span>
+          Inertia:
+          <span class="value-readout">
+            <output id="inertia-value" for="inertia-control">0.90</output>
+            <input class="control-value-input" id="inertia-number" type="number" min="0.84" max="0.97" step="0.01" value="0.90">
+          </span>
+        </span>
+        <input id="inertia-control" type="range" min="84" max="97" step="1" value="90">
+      </label>
+      <label class="tuning-control" for="avoidance-control">
+        <span>
+          Avoidance:
+          <span class="value-readout">
+            <output id="avoidance-value" for="avoidance-control">1.15</output>
+            <input class="control-value-input" id="avoidance-number" type="number" min="0.2" max="2.6" step="0.01" value="1.15">
+          </span>
+        </span>
+        <input id="avoidance-control" type="range" min="20" max="260" step="5" value="115">
+      </label>
+      <label class="tuning-control" for="idle-speed-control">
+        <span>
+          Speed at rest:
+          <span class="value-readout">
+            <output id="idle-speed-value" for="idle-speed-control">1.00</output>
+            <input class="control-value-input" id="idle-speed-number" type="number" min="0.2" max="2.2" step="0.01" value="1.00">
+          </span>
+        </span>
+        <input id="idle-speed-control" type="range" min="20" max="220" step="5" value="100">
+      </label>
+      <label class="tuning-control" for="return-force-control">
+        <span>
+          Return pull:
+          <span class="value-readout">
+            <output id="return-force-value" for="return-force-control">0.0170</output>
+            <input class="control-value-input" id="return-force-number" type="number" min="0" max="0.04" step="0.0001" value="0.0170">
+          </span>
+        </span>
+        <input id="return-force-control" type="range" min="0" max="400" step="1" value="170">
+      </label>
+      <label class="tuning-control" for="noisiness-control">
+        <span>
+          Noisiness:
+          <span class="value-readout">
+            <output id="noisiness-value" for="noisiness-control">0.35</output>
+            <input class="control-value-input" id="noisiness-number" type="number" min="0" max="2" step="0.01" value="0.35">
+          </span>
+        </span>
+        <input id="noisiness-control" type="range" min="0" max="200" step="5" value="35">
+      </label>
+    </div>
+    <section class="theme-editor" id="theme-editor">
+      <div class="theme-editor-header">
+        <h2 class="theme-editor-title">Theme editor</h2>
+        <button class="theme-editor-reset" id="theme-editor-reset" type="button">Reset theme</button>
+      </div>
+      <div class="theme-editor-grid">
+        <label class="theme-editor-field" for="theme-editor-page-start">
+          <span>Page start</span>
+          <input id="theme-editor-page-start" type="color" value="#3f4dff">
+        </label>
+        <label class="theme-editor-field" for="theme-editor-page-mid">
+          <span>Page mid</span>
+          <input id="theme-editor-page-mid" type="color" value="#4f3fd8">
+        </label>
+        <label class="theme-editor-field" for="theme-editor-page-end">
+          <span>Page deep</span>
+          <input id="theme-editor-page-end" type="color" value="#181a36">
+        </label>
+        <label class="theme-editor-field" for="theme-editor-accent">
+          <span>Accent</span>
+          <input id="theme-editor-accent" type="color" value="#9ab2ff">
+        </label>
+        <label class="theme-editor-field" for="theme-editor-panel">
+          <span>Panel tint</span>
+          <input id="theme-editor-panel" type="color" value="#2f3570">
+        </label>
+        <label class="theme-editor-field" for="theme-editor-particle">
+          <span>Particles</span>
+          <input id="theme-editor-particle" type="color" value="#b2d8ff">
+        </label>
+      </div>
+    </section>
   </main>
   <footer>
     <p>&copy; 2025 Your Name</p>
