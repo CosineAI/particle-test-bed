@@ -36,6 +36,7 @@ const particles = [];
 
 const SHAPE_RING = "ring";
 const SHAPE_BALL = "ball";
+const SHAPE_FIREWORKS = "fireworks";
 const SHAPE_SQUARE = "square";
 const SHAPE_LINE = "line";
 
@@ -89,6 +90,9 @@ let lineHalf = 0;
 let ballRadius = 0;
 let squareHalf = 0;
 
+const FIREWORK_PARTICLE_MULTIPLIER = 1.65;
+const FIREWORK_GRAVITY = 0.052;
+
 function random(min, max) {
   return Math.random() * (max - min) + min;
 }
@@ -105,6 +109,14 @@ function randomParticleSize() {
   }
 
   return random(3.4, 5.8);
+}
+
+function getActiveParticleCount() {
+  if (activeShape === SHAPE_FIREWORKS) {
+    return Math.round(particleCount * FIREWORK_PARTICLE_MULTIPLIER);
+  }
+
+  return particleCount;
 }
 
 const THEMES = [
@@ -1202,16 +1214,40 @@ function resizeCanvas() {
   }
 }
 
+function resetFireworkParticle(particle, shouldStagger) {
+  const burstX = centerX + random(-width * 0.32, width * 0.32);
+  const burstY = centerY + random(-height * 0.28, height * 0.12);
+  const angle = random(0, Math.PI * 2);
+  const speed = random(1.4, 5.8);
+  const upwardLift = random(0.6, 2.2);
+
+  particle.x = burstX;
+  particle.y = burstY;
+  particle.vx = Math.cos(angle) * speed;
+  particle.vy = Math.sin(angle) * speed - upwardLift;
+  particle.fireworkAge = shouldStagger ? random(0, particle.fireworkLife * 0.75) : 0;
+
+  if (shouldStagger) {
+    particle.x += particle.vx * particle.fireworkAge;
+    particle.y += particle.vy * particle.fireworkAge + FIREWORK_GRAVITY * particle.fireworkAge * particle.fireworkAge * 0.5;
+    particle.vy += FIREWORK_GRAVITY * particle.fireworkAge;
+    particle.alpha = Math.max(0, 1 - particle.fireworkAge / particle.fireworkLife);
+  } else {
+    particle.alpha = random(0.75, 1);
+  }
+}
+
 function createParticles() {
   particles.length = 0;
 
-  for (let i = 0; i < particleCount; i += 1) {
-    const ringAngle = (i / particleCount) * Math.PI * 2 + random(-0.12, 0.12);
+  const activeParticleCount = getActiveParticleCount();
+
+  for (let i = 0; i < activeParticleCount; i += 1) {
+    const ringAngle = (i / activeParticleCount) * Math.PI * 2 + random(-0.12, 0.12);
     const ringOffset = random(-32, 32);
     const diskAngle = random(0, Math.PI * 2);
     const diskRadiusFactor = Math.sqrt(Math.random());
-
-    particles.push({
+    const particle = {
       x: centerX + random(-120, 120),
       y: centerY + random(-120, 120),
       vx: random(-0.35, 0.35),
@@ -1230,8 +1266,16 @@ function createParticles() {
       wobbleSeed: random(0, Math.PI * 2),
       noisePhaseX: random(0, Math.PI * 2),
       noisePhaseY: random(0, Math.PI * 2),
-      noiseSpeed: random(0.8, 1.8)
-    });
+      noiseSpeed: random(0.8, 1.8),
+      fireworkLife: random(70, 145),
+      fireworkAge: 0
+    };
+
+    if (activeShape === SHAPE_FIREWORKS) {
+      resetFireworkParticle(particle, true);
+    }
+
+    particles.push(particle);
   }
 }
 
@@ -1452,6 +1496,23 @@ function applyMouseForce(particle, t) {
   }
 }
 
+function updateFireworkParticle(particle) {
+  particle.fireworkAge += 1;
+  particle.vy += FIREWORK_GRAVITY;
+  particle.vx *= 0.992;
+  particle.vy *= 0.992;
+  particle.x += particle.vx;
+  particle.y += particle.vy;
+
+  const lifeProgress = particle.fireworkAge / particle.fireworkLife;
+  particle.alpha = Math.max(0, 1 - lifeProgress);
+
+  if (particle.fireworkAge >= particle.fireworkLife || particle.y > height + 24 || particle.x < -24 || particle.x > width + 24) {
+    resetFireworkParticle(particle, false);
+    particle.alpha = random(0.75, 1);
+  }
+}
+
 function updateParticles(time) {
   const t = time * 0.001;
   const mouseEase = 0.08 + (1 - tuning.inertia) * 0.9;
@@ -1465,6 +1526,12 @@ function updateParticles(time) {
 
   for (let i = 0; i < particles.length; i += 1) {
     const particle = particles[i];
+
+    if (activeShape === SHAPE_FIREWORKS) {
+      updateFireworkParticle(particle);
+      continue;
+    }
+
     const target = getShapeTarget(particle, t);
 
     particle.vx += (target.x - particle.x) * settleStrength;
@@ -1501,6 +1568,10 @@ function updateParticles(time) {
 }
 
 function drawShapeGuide() {
+  if (activeShape === SHAPE_FIREWORKS) {
+    return;
+  }
+
   ctx.beginPath();
   ctx.strokeStyle = shapeGuideStroke;
   ctx.lineWidth = 1;
@@ -1528,9 +1599,11 @@ function drawParticles() {
 
   for (let i = 0; i < particles.length; i += 1) {
     const particle = particles[i];
+    const size = activeShape === SHAPE_FIREWORKS ? particle.size * (0.45 + particle.alpha * 0.9) : particle.size;
+
     ctx.beginPath();
     ctx.fillStyle = `rgba(${particleRgb}, ${particle.alpha})`;
-    ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+    ctx.arc(particle.x, particle.y, size, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -1549,6 +1622,7 @@ shapeButtons.forEach((button) => {
     shapeButtons.forEach((candidate) => {
       candidate.classList.toggle("is-active", candidate === button);
     });
+    createParticles();
   });
 });
 
